@@ -27,7 +27,12 @@ export function helpers(d, base) {
   const plain = (h) => h.replace(/<[^>]+>/g, '');
   const facts = (f) => (f?.length ? `<dl class="facts">${f.map(([k, val]) => `<div${plain(val).length > 26 ? ' class="long"' : plain(val).length > 15 ? ' class="mid"' : ''}><dt>${esc(k)}</dt><dd>${val}</dd></div>`).join('')}</dl>` : '');
   // info is the item's own homebrew text. Undefined means it's still loading.
-  function detail(i, info) {
+  // Each tag opens its rule text in place. House rules come first.
+  const tagList = (i, tags) => {
+    const own = (i.g ?? []).map((id) => tags?.[id]).filter(Boolean).sort((a, b) => (b.k ?? 0) - (a.k ?? 0));
+    return own.length ? `<div class="tags">${own.map((t) => `<details class="tag${t.k ? ' house' : ''}"><summary>${t.k ? '<span>House rule:</span> ' : ''}${esc(t.l)}</summary><div class="text">${t.h}<p class="from">From <a href="${esc(t.u)}" target="_blank" rel="noopener">${esc(t.s)}</a></p></div></details>`).join('')}</div>` : '';
+  };
+  function detail(i, info, tags) {
     const upgrade = i.in[0].startsWith('upgrades/');
     const where = i.in.map((p) => { const { g, s } = place.get(p); return `<a href="${catUrl(p)}" data-cat="${p}">${esc(g.label)}: ${esc(s.label)}</a>`; }).join('<br>');
     const own = i.t ? (info ? `<div class="text">${facts(info.f)}${info.h}</div><p class="from">From <a href="${esc(sourceUrl(i.src.find((s) => s.c === info.c)))}" target="_blank" rel="noopener">${esc(d.books[info.c].t)}</a>${d.books[info.c].by ? `, by ${esc(d.books[info.c].by)}` : ''}.</p>` : '<p class="aside">Loading the rules…</p>') : '';
@@ -39,7 +44,8 @@ export function helpers(d, base) {
     return `<p class="where">${where}</p>
 <h1 tabindex="-1">${esc(i.n)}</h1>
 <p class="price"><b>${price(i)}</b>${i.tier ? `<span>${esc(i.tier)}</span>` : ''}${upgrade ? '<span>in materials</span>' : ''}</p>
-<div class="ruling ${i.st}"><strong>${STATUS[i.st][0]}</strong>${i.note ? `<p>${esc(i.note)}</p>` : ''}</div>
+<div class="ruling ${i.st}"><strong>${STATUS[i.st][0]}</strong>${i.note && !(i.st === 'changed' && i.g?.some((g) => tags?.[g]?.k)) ? `<p>${esc(i.note)}</p>` : ''}${i.st === 'banned' || i.st === 'unlisted' ? `<p><a href="${esc(d.approved)}" target="_blank" rel="noopener">See the server rules</a></p>` : ''}</div>
+${tagList(i, tags)}
 <div class="actions"><button type="button" data-save="list" data-id="${i.id}" aria-pressed="false">Add to list</button><button type="button" data-save="compare" data-id="${i.id}" aria-pressed="false">Compare</button><button type="button" data-copy="${itemUrl(i.id)}">Copy link</button></div>
 ${own}
 ${src ? `<h2>${own ? 'Also in' : 'Read the rules'}</h2><ul class="sources">${src}</ul>` : ''}

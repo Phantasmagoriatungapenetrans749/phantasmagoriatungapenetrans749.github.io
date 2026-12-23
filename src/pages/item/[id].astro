@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import d from '../../data/index.json';
 import info from '../../data/info.json';
+import tags from '../../data/tags.json';
 import { helpers, isHomebrew } from '../../lib/view.js';
 export function getStaticPaths() { return d.items.map((item) => ({ params: { id: item.id }, props: { item } })); }
 const { item } = Astro.props;
@@ -14,7 +15,7 @@ const color = { banned: '#ff4058', changed: '#ffe81a', unlisted: '#a3a3b2' }[ite
 ---
 <Base title={`${item.n} · RUSH Index`} description={v.summary(item)} color={color} asOf={d.asOf} rules={d.rules}>
   <main id="main" class="page" tabindex="-1">
-    <article class="item" set:html={v.detail(item, info[item.id])} />
+    <article class="item" set:html={v.detail(item, info[item.id], tags)} />
     <p class="back"><a href={v.catUrl(item.in[0])}>See everything in {s.label}</a></p>
   </main>
   <script>import '../../scripts/item.js';</script>

@@ -1,6 +1,7 @@
 import './item.js';
 import dataUrl from '../data/index.json?url';
 import infoUrl from '../data/info.json?url';
+import tagsUrl from '../data/tags.json?url';
 import { helpers, isHomebrew, esc } from '../lib/view.js';
 import { makeSearch } from '../lib/search.js';
 import { syncSaved } from './saved.js';
@@ -18,8 +19,8 @@ if (!d) { el.status.textContent = "The index didn't load. Check your connection 
 const v = helpers(d, base), search = makeSearch(d);
 
 // The homebrew text is bigger than the index, so it loads after the list is on screen.
-let info = null, infoLoad = null;
-const loadInfo = () => (infoLoad ??= fetch(infoUrl).then((r) => r.json()).then((x) => { info = x; }).catch(() => { infoLoad = null; }));
+let info = null, tags = null, infoLoad = null;
+const loadInfo = () => (infoLoad ??= Promise.all([infoUrl, tagsUrl].map((u) => fetch(u).then((r) => { if (!r.ok) throw r; return r.json(); }))).then((x) => { [info, tags] = x; }).catch(() => { infoLoad = null; }));
 
 let listTitle = 'RUSH Index', state = {}, open = null, pushed = false, lastFocus = null, limit = PAGE, shown = [];
 
@@ -113,11 +114,11 @@ const wide = matchMedia('(min-width: 1100px)');
 function mark() { for (const a of el.results.querySelectorAll('a.main')) a.dataset.item === open ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }
 function showItem(id) {
   const i = v.byId.get(id); if (!i) return;
-  open = id; el.body.innerHTML = v.detail(i, info?.[id]); syncSaved();
-  if (i.t && !info) loadInfo().then(() => {
+  open = id; el.body.innerHTML = v.detail(i, info?.[id], tags); syncSaved();
+  if ((i.t || i.g) && !info) loadInfo().then(() => {
     if (open !== id) return;
-    if (!info) { el.body.querySelector('.aside').innerHTML = `The rules didn't load. <a href="${v.sourceUrl(i.src.find((s) => isHomebrew(s.c)))}" target="_blank" rel="noopener">Read them in the Google Doc</a>.`; return; }
-    el.body.innerHTML = v.detail(i, info[id]); syncSaved(); el.body.querySelector('h1').focus({ preventScroll: true });
+    if (!info) { if (i.t) el.body.querySelector('.aside').innerHTML = `The rules didn't load. <a href="${v.sourceUrl(i.src.find((s) => isHomebrew(s.c)))}" target="_blank" rel="noopener">Read them in the Google Doc</a>.`; return; }
+    el.body.innerHTML = v.detail(i, info[id], tags); syncSaved(); el.body.querySelector('h1').focus({ preventScroll: true });
   }); el.detail.hidden = false; el.detail.scrollTop = 0; el.shell.classList.add('has-detail');
   document.title = `${i.n} · RUSH Index`; modal(); mark();
   el.body.querySelector('h1').focus({ preventScroll: true });

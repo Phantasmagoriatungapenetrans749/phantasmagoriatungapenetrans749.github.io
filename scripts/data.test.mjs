@@ -99,6 +99,22 @@ test('homebrew text belongs to the right item', () => {
   assert.match(info[get('Bleedwhacker').id].h, /class="rule">The Bleedwhacker is an Excellent Quality/);
   assert.match(info[get('Triton Marine Assault Craft, Mk IV').id].h, /Mk IV/);
 });
+const tags = JSON.parse(fs.readFileSync('src/data/tags.json', 'utf8'));
+test('rule tags have text and reach the right items', () => {
+  const defs = JSON.parse(fs.readFileSync('data/tags.json', 'utf8')).tags, has = (n, t) => (get(n).g ?? []).includes(t);
+  for (const t of defs) {
+    assert.ok(tags[t.id]?.h.length > 60, `${t.id} has no text`);
+    assert.ok(d.items.some((i) => i.g?.includes(t.id)), `${t.id} is on no item`);
+    assert.match(tags[t.id].u, /^https:\/\/docs\.google\.com\/document\/d\/[\w-]+\/edit#heading=h\.\w+$/, t.id);
+    const open = []; for (const [, close, tag, void_] of tags[t.id].h.matchAll(/<(\/)?([a-z0-9]+)[^>]*?(\/)?>/g)) { assert.match(tag, /^(p|strong|em|br|ul|ol|li|a|h3|details|summary|div|table|tr|td|th)$/, t.id); if (tag === 'br' || void_) continue; if (close) assert.equal(open.pop(), tag, t.id); else open.push(tag); }
+    assert.equal(open.length, 0, t.id);
+  }
+  for (const i of d.items) if (i.st === 'changed') assert.ok(i.g?.some((g) => tags[g].k), `${i.n} has no house rule to open`);
+  assert.ok(has('Healing Factor', 'advanced-bioware') && !has('Healing Factor', 'bioware'));
+  assert.ok(has('Mood Skin', 'bioware') && !has('Mood Skin', 'advanced-bioware'));
+  assert.ok(has('Cyberwolf™', 'cyberpets') && has('Brainwasher', 'no-effect'));
+  assert.ok(!get('Cyberbear™').g, 'banned items need no rules');
+});
 test('official items never carry book text', () => {
   for (const i of d.items) if (!i.src.some((s) => s.c.startsWith('RUSH:'))) assert.ok(!info[i.id] && !i.t, i.n);
 });

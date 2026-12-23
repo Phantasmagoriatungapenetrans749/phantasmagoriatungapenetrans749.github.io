@@ -19,12 +19,13 @@ Anything added to the site should make one of those faster. Never add text from 
 
 ## Updating it
 
-Once a day the site copies the index and the homebrew docs from Google Docs, tests them, and publishes. To publish an edit sooner, open the Actions tab, choose Publish, then Run workflow. Changes to `main` publish by themselves too.
+Once a day the site copies the index, the server rules and the homebrew docs from Google Docs, tests them, and publishes. To publish an edit sooner, open the Actions tab, choose Publish, then Run workflow. Changes to `main` publish by themselves too.
 
 | To change | Edit |
 | :-- | :-- |
 | Items and sources, and prices of official items | The index Google Doc |
 | Prices of homebrew items | The homebrew Google Doc. If the index has a different price, the site uses the doc's. |
+| Tags such as "How bioware works" or "House rule: Cyberpets" | The text comes from the docs. `data/tags.json` decides which section each tag opens and which items get it. |
 | Homebrew items that were cut | Remove them from the doc and the index. Until the index catches up, list them under `removed` in `data/corrections.json`. |
 | Homebrew text | That item's homebrew Google Doc. Keep each item under its own heading, with the rules in italics. |
 | A new homebrew doc | Share it so anyone with the link can view, and link to it from the index |

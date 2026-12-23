@@ -20,6 +20,7 @@ for (const r of rows) {
 }
 // Homebrew docs, and the items they've dropped that the index still lists.
 const hbDocs = Object.fromEntries(fs.readdirSync('data/homebrew').filter((f) => f.endsWith('.json')).map((f) => [`RUSH:${f.slice(0, -5)}`, JSON.parse(fs.readFileSync(`data/homebrew/${f}`, 'utf8'))]));
+hbDocs.rules = JSON.parse(fs.readFileSync('data/rules.json', 'utf8'));
 const hb = makeHomebrew(hbDocs, corrections);
 const removed = new Set(corrections.removed.map(norm)), hidden = [];
 const isGone = (it) => removed.has(norm(it.name)) && it.sources.every((s) => s.code.startsWith('RUSH:') && !hb.has(s.code, it.name));
@@ -68,7 +69,21 @@ items.forEach((up, u) => {
 const unusedRules = [...itemRules.keys()].filter((k) => !byName.has(k));
 if (unusedRules.length) { console.error(`rulings.json names items that aren't in the index: ${unusedRules.join(', ')}`); process.exit(1); }
 
-// 6. Write it.
+// 6. Tags: how bioware works, the house rules for cyberpets, and so on.
+const rulesUrl = `https://docs.google.com/document/d/${read('sources').rulesDoc}/edit`, tags = {}, tagTrouble = [];
+const tagDefs = read('tags').tags.filter((t) => {
+  try {
+    const { html, anchor } = hb.ruleText(t), house = t.doc === 'rules', url = house ? rulesUrl : books[t.doc].url.replace(/\/edit.*$/, '/edit');
+    tags[t.id] = { l: t.label, ...(house && { k: 1 }), s: house ? 'RUSH server rules' : books[t.doc].title, u: anchor ? `${url}#heading=${anchor}` : url, h: html };
+    return true;
+  } catch (e) { tagTrouble.push(`${t.label}: ${e.message}`); return false; }
+});
+for (const t of tagDefs) for (const n of t.names ?? []) if (!byName.has(norm(n))) tagTrouble.push(`${t.label}: no item called ${n}`);
+const inAny = (it, list) => list?.some((c) => it.places.some(([g, s]) => c === g || c === `${g}/${slugify(s)}`));
+const tagsFor = (it, own) => tagDefs.filter((t) => t.names?.some((n) => norm(n) === norm(it.name))
+  || (inAny(it, t.in) && !inAny(it, t.not) && (!t.homebrewOnly || own) && (!t.text || (own && text(own.h).toLowerCase().includes(t.text.toLowerCase()))))).map((t) => t.id);
+
+// 7. Write it.
 const subs = {}; for (const [g] of GROUPS) subs[g] = [];
 for (const { group: g, sub: s } of rows) if (!subs[g].some((x) => x.label === s)) subs[g].push({ id: slugify(s), label: s });
 const subId = (g, s) => `${g}/${slugify(s)}`;
@@ -102,15 +117,17 @@ const outItems = items.map((it, i) => {
     if (cover) info[it.slug] = { c: cover.code, h: cover.cover.html };
     if (!info[it.slug]) noText.push(`${it.name} (${hits[i].map((h) => h.code).join(', ')})`);
   }
-  return { id: it.slug, n: it.name, in: it.places.map(([g, s]) => subId(g, s)), eb: it.cost.min, cost: it.cost.text, ...(it.cost.tier && { tier: it.cost.tier }), ...(it.cost.unit && { per: it.cost.unit }),
+  const g = r.status === 'banned' ? [] : tagsFor(it, info[it.slug]);
+  return { id: it.slug, n: it.name, ...(g.length && { g }), in: it.places.map(([g, s]) => subId(g, s)), eb: it.cost.min, cost: it.cost.text, ...(it.cost.tier && { tier: it.cost.tier }), ...(it.cost.unit && { per: it.cost.unit }),
     src: sources, ...(info[it.slug] && { t: 1 }), st: r.status, ...(r.note && { note: r.note }), ...(it.foundational && { base: 1 }),
     ...((it.eligible || it.fits.length) && { fits: it.eligible ?? it.fits.join('; ') }), ...(targets[i].length && { on: targets[i].map((x) => items[x].slug) }), ...(mods[i].length && { mods: mods[i].map((x) => items[x].slug) }) };
 });
 const usedBooks = new Set(outItems.flatMap((i) => i.src.map((s) => s.c)));
 fs.mkdirSync('src/data', { recursive: true });
 fs.writeFileSync('src/data/info.json', JSON.stringify(info));
+fs.writeFileSync('src/data/tags.json', JSON.stringify(tags));
 fs.writeFileSync('src/data/index.json', JSON.stringify({
-  asOf: rulings.asOf, rules: `https://docs.google.com/document/d/${read('sources').rulesDoc}/edit`, groups: GROUPS.map(([id, l]) => ({ id, label: l, subs: subs[id] })),
+  asOf: rulings.asOf, rules: rulesUrl, approved: `${rulesUrl}#heading=${hbDocs.rules.find((s) => s.title === 'Approved Content')?.id ?? ''}`, groups: GROUPS.map(([id, l]) => ({ id, label: l, subs: subs[id] })),
   books: Object.fromEntries(Object.entries(books).filter(([c]) => usedBooks.has(c)).map(([c, b]) => [c, { t: b.title.replace(/^Cyberpunk: /, ''), ...(b.url && { u: b.url.replace(/\/edit.*$/, '/edit') }), ...(hb.credits(c) && { by: hb.credits(c) }) }])),
   items: outItems,
 }));
@@ -119,7 +136,8 @@ const STANDARD = { 5: 'Dirt Cheap', 10: 'Cheap', 20: 'Everyday', 50: 'Costly', 1
 const tiers = rows.filter((r) => r.cost.tier && STANDARD[r.cost.min] && STANDARD[r.cost.min] !== r.cost.tier).map((r) => `line ${r.line}: ${r.name}: ${r.cost.text} is marked ${r.cost.tier}, usually ${STANDARD[r.cost.min]}`);
 const section = (t, l) => `${t} (${l.length})\n${l.map((x) => `  ${x}`).join('\n')}\n`;
 const report = [`${rows.length} rows, ${items.length} items after folding repeats`, `Rulings: ${JSON.stringify(count)}`, `Homebrew items with their full text: ${Object.keys(info).length} of ${homebrew}`, '',
-  section('Problems in the index', problems), section('Price and price category disagree', tiers), section('Index prices to update (the site already uses the homebrew doc\'s price)', priceDiff), section('Homebrew price labels that don\'t match the amount', labels), section('Homebrew items not found in their doc', noText), section('Hidden: removed from their doc but still in the index', hidden)].join('\n');
+  section('Tags whose rule text is missing (fix data/tags.json)', tagTrouble), section('Problems in the index', problems), section('Price and price category disagree', tiers), section('Index prices to update (the site already uses the homebrew doc\'s price)', priceDiff), section('Homebrew price labels that don\'t match the amount', labels), section('Homebrew items not found in their doc', noText), section('Hidden: removed from their doc but still in the index', hidden)].join('\n');
 fs.writeFileSync('src/data/report.txt', report);
 console.log(report.split('\n').slice(0, 3).join('\n') + `\n${problems.length} problems, ${tiers.length + priceDiff.length} price mismatches (src/data/report.txt)`);
+for (const t of tagTrouble) console.log(`::warning::Tag ${t}`);
 if (problems.length > 25) { console.error('Too many problems to publish safely. See src/data/report.txt'); process.exit(1); }

@@ -28,8 +28,8 @@
 .ruling { position: relative; padding-left: 30px; }
 .ruling::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--edge); }
 .ruling.ok { padding-left: 20px; }
-.ruling.banned { --e: var(--red); } .ruling.changed { --e: var(--yellow); }
-.ruling.banned::before, .ruling.changed::before { width: 16px; background: repeating-linear-gradient(135deg, var(--e) 0 7px, #000 7px 14px); }
+.ruling.banned { --e: var(--red); }
+.ruling.banned::before { width: 16px; background: repeating-linear-gradient(135deg, var(--e) 0 7px, #000 7px 14px); }
 
 /* Stats as a readout */
 .facts { gap: 1px; background: #0b0b0f; border: 1px solid var(--line); overflow: hidden; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
@@ -88,3 +88,22 @@
 .compare button { font-weight: 400; }
 /* Room for the logo, Compare and My list on one line */
 @media (max-width: 440px) { .logo span { display: none; } }
+
+/* Rule tags: a small chip that opens the full text underneath. Yellow mark = house rule, magenta = homebrew. */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; }
+.tag { --m: var(--magenta); min-width: 0; border: 1px solid var(--line); background: #0b0b0f; } .tag.house { --m: var(--yellow); }
+.tag summary { display: flex; align-items: center; gap: 0 6px; min-height: 38px; padding: 5px 12px; cursor: pointer; list-style: none; font: 600 17px/1.2 var(--d); }
+.tag summary::-webkit-details-marker { display: none; }
+.tag summary::before { content: ''; flex: none; width: 7px; height: 15px; margin-right: 4px; background: var(--m); clip-path: polygon(0 0, 100% 0, 100% 65%, 0 100%); }
+.tag summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 0 0 6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.tag summary span { color: var(--muted); flex: none; }
+.tag summary:hover { background: #1b1b22; }
+.tag summary:focus-visible { outline-offset: -2px; }
+.tag[open] { flex: 1 0 100%; max-width: 100%; border-color: var(--edge); }
+.tag[open] summary { border-bottom: 1px solid var(--line); } .tag[open] summary::after { transform: rotate(225deg); margin: 4px 0 0 auto; }
+.tag .text { padding: 4px 14px 14px; } .tag .text h3 { font-size: 19px; padding-top: 18px; } .tag .from { padding-top: 14px; }
+.tag .text details { margin-top: 8px; padding: 0; } .tag .text details summary { font-size: 17px; } .tag .text details > :not(summary) { margin-left: 14px; margin-right: 14px; } .tag .text details > :last-child { margin-bottom: 12px; }
+.tag .text details summary::before { display: none; } .tag .text details:not([open]) summary { border-bottom: 0; } .tag .text details:not([open]) summary::after { transform: rotate(45deg); margin: -4px 0 0 auto; }
+.ruling a { text-underline-offset: 3px; }
+.changed .name em { border: 0; padding: 0; }
+.ruling.changed { padding-left: 20px; } .ruling.changed::before { background: var(--yellow); }

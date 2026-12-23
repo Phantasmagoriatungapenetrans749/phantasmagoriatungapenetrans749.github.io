@@ -100,6 +100,39 @@ export function makeHomebrew(docs, { headings: renamed = {}, sections: named = {
   const credits = (code) => { const s = docs[code]?.find((x) => /^contributors$/i.test(x.title)); return s ? text(s.blocks.filter((b) => !b.table).join(' ')).replace(/\.$/, '') : ''; };
   // Only the text: the stats and price at the top of that entry belong to the other item.
   const covered = (code, title) => { const s = docs[code]?.find((x) => x.title === title); return s ? { s, html: `<p>From the “${title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}” entry:</p>${shape(s.blocks).html}` } : null; };
+  // The text behind a tag in data/tags.json. Throws when the doc no longer has it.
+  function ruleText(tag) {
+    const ss = docs[tag.doc], esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;'), parts = []; let first = null;
+    // A short line on its own, in italics, is a heading typed into the text.
+    const own = (blocks) => (tag.doc === 'rules' ? blocks : blocks.filter((b) => !b.table)).map((b) => (b.table ? b : b.replace(/<br>\s*(<(?:em|strong)>[^<.]{3,48}<\/(?:em|strong)>)\s*(?=<br>|<\/p>)/g, '<br><br>$1<br><br>')));
+    const body = (blocks) => { const x = shape(own(blocks)); return (x.facts.length ? `<p>${x.facts.map(([a, b]) => `<strong>${a}:</strong> ${b}`).join('<br>')}</p>` : '') + x.html.replace(/<p(?: class="rule")?>(?:<strong>)?([^<.:]{3,48})(?:<\/strong>)?<\/p>/g, '<h3>$1</h3>').replace(/ class="rule"/g, ''); };
+    for (const title of tag.sections) {
+      const i = ss?.findIndex((s) => s.title === title && (s.blocks.length || tag.deep)) ?? -1;
+      if (i < 0) throw new Error(`no “${title}” in ${tag.doc}`);
+      first ??= ss[i];
+      if (tag.pick) {
+        const bs = ss[i].blocks;
+        for (let b = 0; b < bs.length; b++) {
+          const lis = typeof bs[b] === 'string' ? [...bs[b].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]) : [], k = lis.findIndex((l) => text(l).startsWith(tag.pick));
+          if (k < 0) continue;
+          let html = `<p>${lis[k]}</p>`;
+          if (k === lis.length - 1) for (let n = b + 1; /^<ul class="in"/.test(bs[n]); n++) html += /^<ul class="in"><li>[^<]{3,40}<\/li><\/ul>$/.test(bs[n]) ? `<h3>${bs[n].replace(/<[^>]+>/g, '')}</h3>` : bs[n].replace(' class="in"', '');
+          parts.push(html); break;
+        }
+        if (!parts.length) throw new Error(`no bullet “${tag.pick}” in ${title}`);
+        continue;
+      }
+      let html = body(ss[i].blocks);
+      if (tag.part) {
+        const [from, to] = tag.part.map((x) => x && `<h3>${esc(x)}</h3>`), a = html.indexOf(from), z = to ? html.indexOf(to, a) : html.length;
+        if (a < 0 || z < 0) throw new Error(`no “${tag.part.join('” to “')}” in ${title}`);
+        html = html.slice(a + (tag.part[0] === 'Driving and Watercraft Licenses' ? 0 : from.length), z);
+      }
+      if (tag.deep) for (let k = i + 1; k < ss.length && ss[k].level > ss[i].level && ss[k].title !== tag.until; k++) { const b = body(ss[k].blocks); html += b ? `<details><summary>${esc(ss[k].title)}</summary>${b}</details>` : `<h3>${esc(ss[k].title)}</h3>`; }
+      parts.push((tag.sections.length > 1 && parts.length ? `<h3>${esc(title)}</h3>` : '') + html);
+    }
+    return { html: parts.join(''), anchor: first.id };
+  }
   const has = (code, name) => !!(find(code, name) ?? findRow(code, name));
-  return { has, covered, find, findRow, sectionFor, full, credits };
+  return { has, ruleText, covered, find, findRow, sectionFor, full, credits };
 }
