@@ -40,7 +40,7 @@ button:hover { background: var(--text); color: #000; border-color: var(--text); 
 #q:focus { outline: 2px solid var(--yellow); outline-offset: 0; border-color: transparent; }
 .top kbd { position: absolute; right: 14px; top: 14px; width: 24px; height: 24px; font: inherit; font-size: 14px; line-height: 22px; text-align: center; color: var(--muted); border: 1px solid var(--line); }
 #q:focus ~ kbd, #q:not(:placeholder-shown) ~ kbd { display: none; }
-.ribbon { height: 5px; background-size: 1100px 180px; background-position: 50% 46%; }
+.ribbon { height: 5px; background-image: var(--ribbon); background-size: 1100px 180px; background-position: 50% 46%; }
 
 /* Filters */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px var(--gut); padding-left: calc(var(--gut) * 2 + 236px); border-bottom: 1px solid var(--line); }
@@ -157,7 +157,6 @@ a.src:hover { color: var(--text); text-decoration: underline; text-underline-off
 .text summary { cursor: pointer; font-weight: 600; }
 .text details p { padding-top: 8px; }
 .from { color: var(--muted); font-size: 14px; padding-top: 18px; max-width: 68ch; }
-.actions { padding-top: 24px; }
 .page { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 20px var(--gut) 48px; }
 .page .item h1 { font-size: clamp(30px, 6vw, 42px); }
 .back { padding-top: 24px; }

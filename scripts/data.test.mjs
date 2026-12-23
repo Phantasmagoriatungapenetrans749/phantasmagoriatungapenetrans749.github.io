@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { parseCost, docCost, norm } from './parse-index.mjs';
 import { makeSearch } from '../src/lib/search.js';
+import { totals, num } from '../src/lib/cart.js';
 
 execFileSync(process.execPath, ['scripts/build-data.mjs']);
 const d = JSON.parse(fs.readFileSync('src/data/index.json', 'utf8'));
@@ -100,4 +101,13 @@ test('homebrew text belongs to the right item', () => {
 });
 test('official items never carry book text', () => {
   for (const i of d.items) if (!i.src.some((s) => s.c.startsWith('RUSH:'))) assert.ok(!info[i.id] && !i.t, i.n);
+});
+test('My list adds up, and keeps edited prices', () => {
+  const byId = new Map(d.items.map((i) => [i.id, i])), id = (n) => get(n).id;
+  const lines = [{ id: id('Heavy Pistol'), q: 2 }, { id: id('Masetto HoloWare'), q: 1, p: 400 }];
+  assert.deepEqual(totals(lines, byId, 1000), { total: 600, unpriced: 0, left: 400 });
+  assert.equal(totals(lines, byId, 500).left, -100);
+  assert.equal(totals(lines, byId, 0).left, null);
+  assert.equal(totals([{ id: d.items.find((i) => i.eb === null).id, q: 1 }], byId, 0).unpriced, 1);
+  assert.equal(num('1,500eb'), 1500); assert.equal(num(''), null);
 });

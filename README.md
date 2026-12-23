@@ -2,7 +2,7 @@
 
 A fast way to look up anything a character can buy, install, drive or drink on the Cyberpunk RUSH living community.
 
-**Site:** https://redstarcollective.github.io/rush-index/
+**Site:** https://rush-index.github.io/
 
 ## What it's for
 
@@ -12,6 +12,8 @@ People open the index in the middle of a game, or right after getting paid. They
 2. **Can I afford it?** "Spend up to" hides everything over budget.
 3. **Is it allowed on RUSH?** Banned items, house rules, and sources the server rules don't mention are marked.
 4. **What fits it?** Items list the Tech upgrades made for them, and upgrades list what they fit.
+
+**My list** adds up what someone wants to buy against the eddies they have. **Compare** puts up to four items side by side. Both are saved only in that person's browser.
 
 Anything added to the site should make one of those faster. Never add text from official books or DLC. Only RUSH homebrew is shown in full.
 
@@ -53,6 +55,7 @@ npm test
 - `scripts/homebrew.mjs` finds each item's own text and stats inside its doc.
 - `scripts/check-rules.mjs` notices when the server rules change.
 - `src/lib/view.js` draws an item. The app and the shareable item pages both use it.
+- `src/styles/site.css` is the layout. `src/styles/look.css` is the cyberpunk layer on top: Rajdhani, clipped corners, stripes, glitch.
 - `src/lib/search.js` is the search, including abbreviations such as "vhp".
 
 ## Notice

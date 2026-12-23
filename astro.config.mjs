@@ -1,7 +1,6 @@
 import { defineConfig } from 'astro/config';
 export default defineConfig({
-  site: 'https://redstarcollective.github.io',
-  base: '/rush-index',
+  site: 'https://rush-index.github.io',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
 });

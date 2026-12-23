@@ -1,3 +1,4 @@
+import { syncSaved } from './saved.js';
 export function copyButtons(root) {
   root.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-copy]'); if (!b) return;
@@ -12,4 +13,4 @@ export function slashToSearch() {
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); q.select(); }
   });
 }
-copyButtons(document); slashToSearch();
+copyButtons(document); slashToSearch(); syncSaved();

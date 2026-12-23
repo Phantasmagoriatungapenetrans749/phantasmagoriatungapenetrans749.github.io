@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import d from '../data/index.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="My list · RUSH Index" description="Add up what you want to buy and see if you can afford it." asOf={d.asOf} rules={d.rules}>
+  <main id="main" class="page wide" tabindex="-1">
+    <h1 class="title" id="title" tabindex="-1">My list</h1>
+    <p class="lead" id="lead">Saved in this browser only. Change a price if you got a deal.</p>
+    <div class="empty" id="none" hidden><p>Your list is empty. Open any item and press “Add to list”.</p><p><a href={base}>Browse the index</a></p></div>
+    <div id="has" hidden>
+      <ul class="cart" id="cart"></ul>
+      <dl class="sum">
+        <dt><label for="have">Eddies you have</label></dt><dd><span class="field"><input id="have" inputmode="numeric" autocomplete="off" placeholder="0"><b>eb</b></span></dd>
+        <dt>Total</dt><dd id="total" class="num"></dd>
+        <dt id="left-label">Left over</dt><dd id="left" class="num"></dd>
+      </dl>
+      <p class="aside" id="notes" role="status"></p>
+      <div class="actions"><button type="button" id="copy">Copy as text</button><button type="button" id="clear">Clear list</button></div>
+    </div>
+  </main>
+  <script>import '../scripts/list.js';</script>
+</Base>

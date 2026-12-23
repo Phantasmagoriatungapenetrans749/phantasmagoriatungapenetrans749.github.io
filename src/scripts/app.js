@@ -3,6 +3,7 @@ import dataUrl from '../data/index.json?url';
 import infoUrl from '../data/info.json?url';
 import { helpers, isHomebrew, esc } from '../lib/view.js';
 import { makeSearch } from '../lib/search.js';
+import { syncSaved } from './saved.js';
 
 const $ = (id) => document.getElementById(id);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -112,11 +113,11 @@ const wide = matchMedia('(min-width: 1100px)');
 function mark() { for (const a of el.results.querySelectorAll('a.main')) a.dataset.item === open ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }
 function showItem(id) {
   const i = v.byId.get(id); if (!i) return;
-  open = id; el.body.innerHTML = v.detail(i, info?.[id]);
+  open = id; el.body.innerHTML = v.detail(i, info?.[id]); syncSaved();
   if (i.t && !info) loadInfo().then(() => {
     if (open !== id) return;
     if (!info) { el.body.querySelector('.aside').innerHTML = `The rules didn't load. <a href="${v.sourceUrl(i.src.find((s) => isHomebrew(s.c)))}" target="_blank" rel="noopener">Read them in the Google Doc</a>.`; return; }
-    el.body.innerHTML = v.detail(i, info[id]); el.body.querySelector('h1').focus({ preventScroll: true });
+    el.body.innerHTML = v.detail(i, info[id]); syncSaved(); el.body.querySelector('h1').focus({ preventScroll: true });
   }); el.detail.hidden = false; el.detail.scrollTop = 0; el.shell.classList.add('has-detail');
   document.title = `${i.n} · RUSH Index`; modal(); mark();
   el.body.querySelector('h1').focus({ preventScroll: true });

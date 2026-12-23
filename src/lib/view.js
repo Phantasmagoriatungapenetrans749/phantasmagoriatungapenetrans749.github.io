@@ -24,7 +24,8 @@ export function helpers(d, base) {
   const price = (i) => (i.cost ? `${esc(i.cost)}${i.per ? ` <small>${esc(i.per)}</small>` : ''}` : '<small>No price listed</small>');
   const links = (ids) => `<ul class="links">${ids.map((id) => { const x = byId.get(id); return `<li><a href="${itemUrl(id)}" data-item="${id}"><span>${esc(x.n)}</span><span class="num">${esc(x.cost ?? '')}</span></a></li>`; }).join('')}</ul>`;
 
-  const facts = (f) => (f?.length ? `<dl class="facts">${f.map(([k, val]) => `<div${val.replace(/<[^>]+>/g, '').length > 26 ? ' class="long"' : ''}><dt>${esc(k)}</dt><dd>${val}</dd></div>`).join('')}</dl>` : '');
+  const plain = (h) => h.replace(/<[^>]+>/g, '');
+  const facts = (f) => (f?.length ? `<dl class="facts">${f.map(([k, val]) => `<div${plain(val).length > 26 ? ' class="long"' : plain(val).length > 15 ? ' class="mid"' : ''}><dt>${esc(k)}</dt><dd>${val}</dd></div>`).join('')}</dl>` : '');
   // info is the item's own homebrew text. Undefined means it's still loading.
   function detail(i, info) {
     const upgrade = i.in[0].startsWith('upgrades/');
@@ -39,12 +40,13 @@ export function helpers(d, base) {
 <h1 tabindex="-1">${esc(i.n)}</h1>
 <p class="price"><b>${price(i)}</b>${i.tier ? `<span>${esc(i.tier)}</span>` : ''}${upgrade ? '<span>in materials</span>' : ''}</p>
 <div class="ruling ${i.st}"><strong>${STATUS[i.st][0]}</strong>${i.note ? `<p>${esc(i.note)}</p>` : ''}</div>
+<div class="actions"><button type="button" data-save="list" data-id="${i.id}" aria-pressed="false">Add to list</button><button type="button" data-save="compare" data-id="${i.id}" aria-pressed="false">Compare</button><button type="button" data-copy="${itemUrl(i.id)}">Copy link</button></div>
 ${own}
 ${src ? `<h2>${own ? 'Also in' : 'Read the rules'}</h2><ul class="sources">${src}</ul>` : ''}
 ${i.fits && !(!i.on && info?.f?.some(([k]) => /^eligib/i.test(k))) ? `<h2>Fits</h2>${i.on ? `${links(i.on)}` : ''}${(i.on && i.on.length >= i.fits.split(',').length) || (info?.f?.some(([k]) => /^eligib/i.test(k)) && i.on) ? '' : `<p>${esc(i.fits)}</p>`}` : ''}
 ${i.mods ? `<h2>Tech upgrades for this</h2>${links(i.mods)}` : ''}
 ${i.base ? '<p class="aside">Foundational cyberware. Options are installed into it.</p>' : ''}
-<p class="actions"><button type="button" data-copy="${itemUrl(i.id)}">Copy link</button></p>`;
+`;
   }
 
   function row(i, showPlace, current) {
