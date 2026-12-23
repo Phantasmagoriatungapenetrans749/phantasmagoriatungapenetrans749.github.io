@@ -46,8 +46,6 @@
 /* One quick glitch when an item opens, and on the logo when you point at it */
 @media (prefers-reduced-motion: no-preference) {
   .item h1 { animation: cut .26s steps(1) 1; } .logo:hover img { animation: cut .3s steps(1) 1; }
-  /* The logo's ribbon drifts by one picture width. Only transform moves, so the page is never redrawn. */
-  .ribbon::before { animation: drift 50s linear infinite; } @keyframes drift { to { transform: translateX(-1100px); } }
   @keyframes cut { 0% { clip-path: inset(0 0 62% 0); transform: translateX(-7px); text-shadow: 5px 0 #ff2bff; } 30% { clip-path: inset(38% 0 20% 0); transform: translateX(6px); text-shadow: -5px 0 #2b1dff; } 60% { clip-path: inset(0); transform: translateX(-2px); text-shadow: 2px 0 #ffe81a; } 100% { clip-path: none; transform: none; text-shadow: none; } }
 }
 @media (max-width: 760px) { .main .name { font-size: 20px; } .home h2 { font-size: 23px; } .item h1 { font-size: 34px; } }

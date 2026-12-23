@@ -40,8 +40,8 @@ button:hover { background: var(--text); color: #000; border-color: var(--text); 
 #q:focus { outline: 2px solid var(--yellow); outline-offset: 0; border-color: transparent; }
 .top kbd { position: absolute; right: 14px; top: 14px; width: 24px; height: 24px; font: inherit; font-size: 14px; line-height: 22px; text-align: center; color: var(--muted); border: 1px solid var(--line); }
 #q:focus ~ kbd, #q:not(:placeholder-shown) ~ kbd { display: none; }
-.ribbon { height: 5px; overflow: hidden; }
-.ribbon::before { content: ''; display: block; height: 100%; width: calc(100% + 1100px); background: var(--ribbon) 0 46% / 1100px 180px; }
+.ribbon { height: 8px; overflow: hidden; background: var(--ribbon) 0 46% / 1100px 180px; }
+.ribbon canvas { display: block; } .ribbon canvas[hidden] { display: none; }
 
 /* Filters */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px var(--gut); padding-left: calc(var(--gut) * 2 + 236px); border-bottom: 1px solid var(--line); }
