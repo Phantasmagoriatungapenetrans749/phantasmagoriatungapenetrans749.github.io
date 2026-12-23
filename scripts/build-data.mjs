@@ -37,7 +37,7 @@ function rule(it) {
   const all = codes.map((c) => [c, ruleOf(c)]).filter(([, r]) => r);
   // Interface RED reprints DLC. The rules say a reprint follows its DLC's ruling, so Interface RED only decides when nothing else does.
   const own = all.filter(([c]) => !/^IR\d/.test(c)), pool = own.length ? own : all;
-  for (const s of ['ok', 'changed', 'banned']) { const h = pool.find(([, r]) => r.status === s); if (h) return h[1]; }
+  for (const s of ['ok', 'banned']) { const h = pool.find(([, r]) => r.status === s); if (h) return h[1]; }
   return { status: 'unlisted', note: rulings.unlisted };
 }
 
@@ -69,21 +69,30 @@ items.forEach((up, u) => {
 const unusedRules = [...itemRules.keys()].filter((k) => !byName.has(k));
 if (unusedRules.length) { console.error(`rulings.json names items that aren't in the index: ${unusedRules.join(', ')}`); process.exit(1); }
 
-// 6. Tags: how bioware works, the house rules for cyberpets, and so on.
+// 6. Tags: how bioware works, the server rules for cyberpets, and so on.
 const rulesUrl = `https://docs.google.com/document/d/${read('sources').rulesDoc}/edit`, tags = {}, tagTrouble = [];
 const tagDefs = read('tags').tags.filter((t) => {
   try {
-    const { html, anchor } = hb.ruleText(t), house = t.doc === 'rules', url = house ? rulesUrl : books[t.doc].url.replace(/\/edit.*$/, '/edit');
-    tags[t.id] = { l: t.label, ...(house && { k: 1 }), s: house ? 'RUSH server rules' : books[t.doc].title, u: anchor ? `${url}#heading=${anchor}` : url, h: html };
+    const { html, anchor } = hb.ruleText(t), server = t.doc === 'rules', url = server ? rulesUrl : books[t.doc].url.replace(/\/edit.*$/, '/edit');
+    tags[t.id] = { l: t.label, ...(server && { k: 1 }), s: server ? 'RUSH server rules' : books[t.doc].title, u: anchor ? `${url}#heading=${anchor}` : url, h: html };
     return true;
   } catch (e) { tagTrouble.push(`${t.label}: ${e.message}`); return false; }
 });
 for (const t of tagDefs) for (const n of t.names ?? []) if (!byName.has(norm(n))) tagTrouble.push(`${t.label}: no item called ${n}`);
 const inAny = (it, list) => list?.some((c) => it.places.some(([g, s]) => c === g || c === `${g}/${slugify(s)}`));
+const flat = (s) => s.toLowerCase().replace(/-/g, '');
 const tagsFor = (it, own) => tagDefs.filter((t) => t.names?.some((n) => norm(n) === norm(it.name))
-  || (inAny(it, t.in) && !inAny(it, t.not) && (!t.homebrewOnly || own) && (!t.text || (own && text(own.h).toLowerCase().includes(t.text.toLowerCase()))))).map((t) => t.id);
+  || (inAny(it, t.in) && !inAny(it, t.not) && (!t.homebrewOnly || own) && (!t.text || (own && flat(text(own.h)).includes(flat(t.text)))))).map((t) => t.id);
 
-// 7. Write it.
+// 7. The server rules set the price of the HQ improvements that come from official books.
+const priceTrouble = [], setPrices = hbDocs.rules.find((s) => s.title === 'Purchasing Improvements')?.blocks.flatMap((b) => b.table?.slice(1) ?? []) ?? [];
+for (const [name, cost, upgrade] of setPrices.map((r) => r.map((c) => text(c.h)))) {
+  const it = items.find((x) => norm(x.name) === norm(corrections.rulesNames[name] ?? name) && inAny(x, ['home/hq-home-improvements']));
+  if (it) it.cost = docCost(cost, upgrade, it.cost); else priceTrouble.push(`${name}: priced in the server rules but not in the index`);
+}
+if (!setPrices.length) priceTrouble.push('No price table under Purchasing Improvements in the server rules');
+
+// 8. Write it.
 const subs = {}; for (const [g] of GROUPS) subs[g] = [];
 for (const { group: g, sub: s } of rows) if (!subs[g].some((x) => x.label === s)) subs[g].push({ id: slugify(s), label: s });
 const subId = (g, s) => `${g}/${slugify(s)}`;
@@ -136,8 +145,9 @@ const STANDARD = { 5: 'Dirt Cheap', 10: 'Cheap', 20: 'Everyday', 50: 'Costly', 1
 const tiers = rows.filter((r) => r.cost.tier && STANDARD[r.cost.min] && STANDARD[r.cost.min] !== r.cost.tier).map((r) => `line ${r.line}: ${r.name}: ${r.cost.text} is marked ${r.cost.tier}, usually ${STANDARD[r.cost.min]}`);
 const section = (t, l) => `${t} (${l.length})\n${l.map((x) => `  ${x}`).join('\n')}\n`;
 const report = [`${rows.length} rows, ${items.length} items after folding repeats`, `Rulings: ${JSON.stringify(count)}`, `Homebrew items with their full text: ${Object.keys(info).length} of ${homebrew}`, '',
-  section('Tags whose rule text is missing (fix data/tags.json)', tagTrouble), section('Problems in the index', problems), section('Price and price category disagree', tiers), section('Index prices to update (the site already uses the homebrew doc\'s price)', priceDiff), section('Homebrew price labels that don\'t match the amount', labels), section('Homebrew items not found in their doc', noText), section('Hidden: removed from their doc but still in the index', hidden)].join('\n');
+  section('Server rules prices that found no item', priceTrouble), section('Tags whose rule text is missing (fix data/tags.json)', tagTrouble), section('Problems in the index', problems), section('Price and price category disagree', tiers), section('Index prices to update (the site already uses the homebrew doc\'s price)', priceDiff), section('Homebrew price labels that don\'t match the amount', labels), section('Homebrew items not found in their doc', noText), section('Hidden: removed from their doc but still in the index', hidden)].join('\n');
 fs.writeFileSync('src/data/report.txt', report);
 console.log(report.split('\n').slice(0, 3).join('\n') + `\n${problems.length} problems, ${tiers.length + priceDiff.length} price mismatches (src/data/report.txt)`);
+for (const t of priceTrouble) console.log(`::warning::${t}`);
 for (const t of tagTrouble) console.log(`::warning::Tag ${t}`);
 if (problems.length > 25) { console.error('Too many problems to publish safely. See src/data/report.txt'); process.exit(1); }

@@ -1,7 +1,7 @@
 // HTML shared by the live app and the static item pages, so both always show the same thing.
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const STATUS = {
-  ok: ['Allowed on RUSH', ''], changed: ['Allowed, with house rules', 'House rules'],
+  ok: ['Allowed on RUSH', ''],
   banned: ['Banned on RUSH', 'Banned'], unlisted: ['Not covered by the rules', 'Ask staff'],
 };
 export const isHomebrew = (c) => c.startsWith('RUSH:');
@@ -27,10 +27,10 @@ export function helpers(d, base) {
   const plain = (h) => h.replace(/<[^>]+>/g, '');
   const facts = (f) => (f?.length ? `<dl class="facts">${f.map(([k, val]) => `<div${plain(val).length > 26 ? ' class="long"' : plain(val).length > 15 ? ' class="mid"' : ''}><dt>${esc(k)}</dt><dd>${val}</dd></div>`).join('')}</dl>` : '');
   // info is the item's own homebrew text. Undefined means it's still loading.
-  // Each tag opens its rule text in place. House rules come first.
+  // Each tag opens its rule text in place. Server rules come first.
   const tagList = (i, tags) => {
     const own = (i.g ?? []).map((id) => tags?.[id]).filter(Boolean).sort((a, b) => (b.k ?? 0) - (a.k ?? 0));
-    return own.length ? `<div class="tags">${own.map((t) => `<details class="tag${t.k ? ' house' : ''}"><summary>${t.k ? '<span>House rule:</span> ' : ''}${esc(t.l)}</summary><div class="text">${t.h}<p class="from">From <a href="${esc(t.u)}" target="_blank" rel="noopener">${esc(t.s)}</a></p></div></details>`).join('')}</div>` : '';
+    return own.length ? `<div class="tags">${own.map((t) => `<details class="tag${t.k ? ' server' : ''}"><summary>${t.k ? '<span>Server rules:</span> ' : ''}${esc(t.l)}</summary><div class="text">${t.h}<p class="from">From <a href="${esc(t.u)}" target="_blank" rel="noopener">${esc(t.s)}</a></p></div></details>`).join('')}</div>` : '';
   };
   function detail(i, info, tags) {
     const upgrade = i.in[0].startsWith('upgrades/');
@@ -44,7 +44,7 @@ export function helpers(d, base) {
     return `<p class="where">${where}</p>
 <h1 tabindex="-1">${esc(i.n)}</h1>
 <p class="price"><b>${price(i)}</b>${i.tier ? `<span>${esc(i.tier)}</span>` : ''}${upgrade ? '<span>in materials</span>' : ''}</p>
-<div class="ruling ${i.st}"><strong>${STATUS[i.st][0]}</strong>${i.note && !(i.st === 'changed' && i.g?.some((g) => tags?.[g]?.k)) ? `<p>${esc(i.note)}</p>` : ''}${i.st === 'banned' || i.st === 'unlisted' ? `<p><a href="${esc(d.approved)}" target="_blank" rel="noopener">See the server rules</a></p>` : ''}</div>
+<div class="ruling ${i.st}"><strong>${STATUS[i.st][0]}</strong>${i.note ? `<p>${esc(i.note)}</p>` : ''}${i.st === 'banned' || i.st === 'unlisted' ? `<p><a href="${esc(d.approved)}" target="_blank" rel="noopener">See the server rules</a></p>` : ''}</div>
 ${tagList(i, tags)}
 <div class="actions"><button type="button" data-save="list" data-id="${i.id}" aria-pressed="false">Add to list</button><button type="button" data-save="compare" data-id="${i.id}" aria-pressed="false">Compare</button><button type="button" data-copy="${itemUrl(i.id)}">Copy link</button></div>
 ${own}

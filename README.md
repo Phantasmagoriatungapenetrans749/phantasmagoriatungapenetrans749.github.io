@@ -10,7 +10,7 @@ People open the index in the middle of a game, or right after getting paid. They
 
 1. **Where are the rules for this?** Homebrew items show their full text, with credit to the doc and its contributors. For official items the site only links or gives a page number: DLC links open the PDF at the right page. Books show the page number.
 2. **Can I afford it?** "Spend up to" hides everything over budget.
-3. **Is it allowed on RUSH?** Banned items, house rules, and sources the server rules don't mention are marked.
+3. **Is it allowed on RUSH?** Banned items, special server rules, and sources the server rules don't mention are marked.
 4. **What fits it?** Items list the Tech upgrades made for them, and upgrades list what they fit.
 
 **My list** adds up what someone wants to buy against the eddies they have. **Compare** puts up to four items side by side. Both are saved only in that person's browser.
@@ -25,7 +25,7 @@ Once a day the site copies the index, the server rules and the homebrew docs fro
 | :-- | :-- |
 | Items and sources, and prices of official items | The index Google Doc |
 | Prices of homebrew items | The homebrew Google Doc. If the index has a different price, the site uses the doc's. |
-| Tags such as "How bioware works" or "House rule: Cyberpets" | The text comes from the docs. `data/tags.json` decides which section each tag opens and which items get it. |
+| Tags such as "How bioware works" or "Server rules: Cyberpets" | The text comes from the docs. `data/tags.json` decides which section each tag opens and which items get it. |
 | Homebrew items that were cut | Remove them from the doc and the index. Until the index catches up, list them under `removed` in `data/corrections.json`. |
 | Homebrew text | That item's homebrew Google Doc. Keep each item under its own heading, with the rules in italics. |
 | A new homebrew doc | Share it so anyone with the link can view, and link to it from the index |

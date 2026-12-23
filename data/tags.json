@@ -1,5 +1,5 @@
 {
-  "_about": "Tags on item pages that open the rule text in place. The text always comes from the docs, so edit the doc to change it. doc: 'rules' is the server rules, otherwise a homebrew doc's code. sections: headings to show, with their sub-headings if deep is true (stopping before the one named in until). part: only the text between two run-in headings of that section. pick: only the bullet that starts with these words. Who gets a tag: in (categories), names, or text (words in the item's own homebrew text, within the categories). not: categories to skip. homebrewOnly: skip official items.",
+  "_about": "Tags on item pages that open the rule text in place. The text always comes from the docs, so edit the doc to change it. doc: 'rules' is the server rules, otherwise a homebrew doc's code. sections: headings to show, with their sub-headings if deep is true (stopping before the one named in until). part: only the text between two run-in headings of that section. pick: only the bullet that starts with these words. Give a tag to whole categories, so neighbours in a list match. Who gets a tag: in (categories), names, or text (words in the item's own homebrew text, within the categories). not: categories to skip. homebrewOnly: skip official items.",
   "tags": [
     { "id": "no-effect", "label": "No mechanical effect", "doc": "rules", "sections": ["Approved Content"], "pick": "All About Agents", "names": ["Brainwasher", "HusTool"] },
     { "id": "adzep", "label": "Two rooms at most", "doc": "rules", "sections": ["Approved Content"], "pick": "Twelve Days of Vehiclemas", "names": ["Dayton M405 AdZep"] },
@@ -15,30 +15,31 @@
     { "id": "trauma-team", "label": "Subscription length", "doc": "rules", "sections": ["Trauma Team Subscriptions"], "names": ["Trauma Team (Executive)", "Trauma Team (Silver)"] },
     { "id": "medical", "label": "Medtech services", "doc": "rules", "sections": ["Medical Tech"], "in": ["drugs/pharmaceuticals"], "names": ["Therapy (Addiction)", "Therapy (Extreme HL)", "Therapy (Standard HL)"] },
     { "id": "surgery", "label": "Surgery between games", "doc": "rules", "sections": ["Surgery"], "names": ["Found Cyberware Install (Clinic)", "Found Cyberware Install (Hospital)", "Found Cyberware Install (Mall)", "Biosculpting (Standard)", "Biosculpting (Exotic)"] },
+    { "id": "treatment", "label": "Treatment between games", "doc": "rules", "sections": ["Quick Fixes and Treatments"], "names": ["Hospital Treatment (DV10)", "Hospital Treatment (DV13)", "Hospital Treatment (DV15)", "Hospital Treatment (DV17+)"] },
     { "id": "cryotank", "label": "Cryotanks", "doc": "rules", "sections": ["Cryotanks"], "names": ["Cryotank"] },
     { "id": "upgrading", "label": "Getting an upgrade made", "doc": "rules", "sections": ["Upgrade Expertise"], "in": ["upgrades"], "not": ["upgrades/retrofits"] },
-    { "id": "weapon-license", "label": "Weapon licenses", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["Weapons", "MECs"], "in": ["weapons/smg", "weapons/heavy-smg", "weapons/assault-rifles", "weapons/machine-guns", "weapons/sniper-rifles", "weapons/grenade-launchers", "weapons/rocket-launchers", "weapons/explosives", "weapons/grenades"] },
-    { "id": "vehicle-license", "label": "Vehicle licenses", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["Driving and Watercraft Licenses", "Weapons"], "in": ["vehicles/air-vehicles", "vehicles/ground-vehicles", "vehicles/sea-vehicles", "vehicles/unique-vehicles"] },
+    { "id": "weapon-license", "label": "Weapon licenses", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["Weapons", "MECs"], "in": ["weapons"] },
+    { "id": "vehicle-license", "label": "Vehicle licenses", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["Driving and Watercraft Licenses", "Weapons"], "in": ["vehicles/air-vehicles", "vehicles/ground-vehicles", "vehicles/sea-vehicles", "vehicles/unique-vehicles", "vehicles/air-vehicle-types", "vehicles/ground-vehicle-types", "vehicles/sea-vehicle-types"] },
     { "id": "mec-license", "label": "MEC license", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["MECs", "Pharmaceuticals"], "in": ["armor/powered-armor-mec"] },
     { "id": "drug-license", "label": "Pharmaceutical license", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["Pharmaceuticals", null], "in": ["drugs/pharmaceuticals"] },
 
     { "id": "bioware", "label": "How bioware works", "doc": "RUSH:FBR", "sections": ["Common Bioware", "Basic Rules"], "in": ["bioware"], "not": ["bioware/advanced-bioware"] },
     { "id": "advanced-bioware", "label": "How advanced bioware works", "doc": "RUSH:FBR", "sections": ["Advanced Bioware", "Advanced Bioware Rules", "Advanced Installation"], "in": ["bioware/advanced-bioware"] },
     { "id": "mec", "label": "How MECs work", "doc": "RUSH:HM", "sections": ["Basic Rules"], "in": ["armor/powered-armor-mec"] },
-    { "id": "drones", "label": "How drones work", "doc": "RUSH:AD", "sections": ["Option Slots", "Installing & Uninstalling", "Controls", "Weapons", "Drone Repair Kit"], "in": ["drones/personal-drones"], "homebrewOnly": true },
-    { "id": "explosives", "label": "How charges work", "doc": "RUSH:BB", "sections": ["Explosives"], "in": ["weapons/explosives"], "homebrewOnly": true },
+    { "id": "drones", "label": "How RUSH drones work", "doc": "RUSH:AD", "sections": ["Option Slots", "Installing & Uninstalling", "Controls", "Weapons", "Drone Repair Kit"], "in": ["drones/personal-drones"], "homebrewOnly": true },
+    { "id": "explosives", "label": "How RUSH charges work", "doc": "RUSH:BB", "sections": ["Explosives"], "in": ["weapons/explosives"], "homebrewOnly": true },
     { "id": "melee-features", "label": "Weapon features and flaws", "doc": "RUSH:UYA", "sections": ["Non-Exotic Melee Weapons", "Exotic Melee Weapons"], "deep": true, "until": "Sample Melee Weapons", "in": ["weapons/light-melee-weapons", "weapons/medium-melee-weapons", "weapons/heavy-melee-weapons", "weapons/very-heavy-melee-weapons"] },
-    { "id": "invented", "label": "Invented upgrades", "doc": "RUSH:AM", "sections": ["Invented Upgrades"], "in": ["upgrades"], "text": "Invented Upgrade" },
+    { "id": "invented", "label": "Invented upgrades", "doc": "RUSH:AM", "sections": ["Invented Upgrades"], "in": ["upgrades"], "not": ["upgrades/retrofits"], "homebrewOnly": true },
     { "id": "retrofits", "label": "How retrofits work", "doc": "RUSH:OD", "sections": ["Retrofits"], "part": ["Basic Rules", null], "in": ["upgrades/retrofits"] },
     { "id": "brands", "label": "Brand-name packages", "doc": "RUSH:BNC", "sections": ["Cyberware Brands", "Using this section"], "in": ["cyberware/brand-name-packages"] },
     { "id": "pre-installed", "label": "Pre-installed", "doc": "RUSH:CU", "sections": ["Pre-installed"], "in": ["cyberware"], "text": "pre-installed" },
-    { "id": "benefits-of", "label": "Gains the benefits of…", "doc": "RUSH:CU", "sections": ["Benefits of [X]"], "in": ["cyberware"], "text": "benefits of" },
+    { "id": "benefits-of", "label": "Gains the benefits of…", "doc": "RUSH:CU", "sections": ["Benefits of [X]"], "in": ["cyberware", "upgrades/cyberware-upgrades"], "text": "benefits of" },
     { "id": "incompatible", "label": "Incompatible with…", "doc": "RUSH:HT", "sections": ["Incompatible with [X]"], "in": ["vehicles"], "text": "incompatible with" },
     { "id": "housing-items", "label": "How housing items work", "doc": "RUSH:BM", "sections": ["Housing Items"], "in": ["home/housing-items"] },
     { "id": "additive", "label": "Additive compounds", "doc": "RUSH:VM", "sections": ["Additive Compound"], "in": ["drugs/additive-compounds"] },
     { "id": "poison", "label": "How poisons work", "doc": "RUSH:VM", "sections": ["Poison"], "in": ["drugs/poisons"] },
     { "id": "street-drug", "label": "How street drugs work", "doc": "RUSH:VM", "sections": ["Street Drug"], "in": ["drugs/street-drugs"] },
     { "id": "pharmaceutical", "label": "How pharmaceuticals work", "doc": "RUSH:VM", "sections": ["Pharmaceutical"], "in": ["drugs/pharmaceuticals"] },
-    { "id": "services", "label": "How services work", "doc": "RUSH:GE", "sections": ["Services"], "in": ["services"], "homebrewOnly": true }
+    { "id": "services", "label": "How services work", "doc": "RUSH:GE", "sections": ["Services"], "in": ["services/entertainment-services", "services/medical-services"] }
   ]
 }

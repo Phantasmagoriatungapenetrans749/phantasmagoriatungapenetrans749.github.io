@@ -1,5 +1,5 @@
 /* Colour carries meaning here, and only these meanings:
-   magenta = RUSH homebrew, red = banned, yellow = house rules and focus, blue = where you are. */
+   magenta = RUSH homebrew, red = banned, yellow = server rules and focus, blue = where you are. */
 :root {
   color-scheme: dark;
   --bg: #000; --raise: #101014; --line: #2a2a32; --edge: #7a7a88;
@@ -40,7 +40,8 @@ button:hover { background: var(--text); color: #000; border-color: var(--text); 
 #q:focus { outline: 2px solid var(--yellow); outline-offset: 0; border-color: transparent; }
 .top kbd { position: absolute; right: 14px; top: 14px; width: 24px; height: 24px; font: inherit; font-size: 14px; line-height: 22px; text-align: center; color: var(--muted); border: 1px solid var(--line); }
 #q:focus ~ kbd, #q:not(:placeholder-shown) ~ kbd { display: none; }
-.ribbon { height: 5px; background-image: var(--ribbon); background-size: 1100px 180px; background-position: 50% 46%; }
+.ribbon { height: 5px; overflow: hidden; }
+.ribbon::before { content: ''; display: block; height: 100%; width: calc(100% + 1100px); background: var(--ribbon) 0 46% / 1100px 180px; }
 
 /* Filters */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px var(--gut); padding-left: calc(var(--gut) * 2 + 236px); border-bottom: 1px solid var(--line); }
@@ -93,7 +94,7 @@ button:hover { background: var(--text); color: #000; border-color: var(--text); 
 .main:focus-visible, .src:focus-visible { outline-offset: -2px; }
 .name { font-weight: 500; overflow-wrap: anywhere; }
 .name em { font-style: normal; font-size: 13px; font-weight: 500; padding: 1px 7px; margin-left: 6px; border: 1px solid; white-space: nowrap; }
-.banned .name em { color: var(--red); } .changed .name em { color: var(--yellow); } .unlisted .name em { color: var(--muted); }
+.banned .name em { color: var(--red); } .unlisted .name em { color: var(--muted); }
 .banned .name { color: var(--muted); }
 .cat { color: var(--muted); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cost { text-align: right; }

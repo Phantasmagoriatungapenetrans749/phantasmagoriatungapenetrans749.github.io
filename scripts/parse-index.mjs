@@ -64,7 +64,7 @@ export function parseCost(raw) {
   const two = amounts.length > 1;
   const slash = two && !tiers.length; // HQ improvements: "base / upgraded"
   return {
-    min: Math.min(...amounts), unit,
+    min: slash ? amounts[0] : Math.min(...amounts), unit, // An upgrade comes after the base, even when it costs less.
     text: slash ? `${eb(amounts[0])}, then ${eb(amounts[1])} to upgrade` : two ? `${eb(amounts[0])} or ${eb(amounts[1])}` : eb(amounts[0]),
     tier: two || tiers[0] === 'Free' ? null : tiers[0] ?? null,
   };

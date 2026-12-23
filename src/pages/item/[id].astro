@@ -11,7 +11,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const v = (globalThis.__rushView ??= helpers(d, base));
 const { s } = v.place.get(item.in[0]);
 // Discord uses theme-color for the stripe on link previews.
-const color = { banned: '#ff4058', changed: '#ffe81a', unlisted: '#a3a3b2' }[item.st] ?? (item.src.some((x) => isHomebrew(x.c)) ? '#ff4dff' : '#2b1dff');
+const color = { banned: '#ff4058', unlisted: '#a3a3b2' }[item.st] ?? (item.src.some((x) => isHomebrew(x.c)) ? '#ff4dff' : '#2b1dff');
 ---
 <Base title={`${item.n} · RUSH Index`} description={v.summary(item)} color={color} asOf={d.asOf} rules={d.rules}>
   <main id="main" class="page" tabindex="-1">

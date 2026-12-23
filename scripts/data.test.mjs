@@ -25,11 +25,16 @@ test('cross-links point at real items', () => {
   assert.ok(get('Malorian Arms 3516').mods.includes(get('Fox-Fire Retrofit').id));
 });
 test('rulings match the server rules', () => {
-  for (const [n, s] of [['Cyberbear™', 'banned'], ['Obsidian Ocelot™', 'banned'], ['Cyberwolf™', 'changed'], ['HI Drink Master 5000', 'ok'], ['Shining Finger', 'ok'], ['VIC Jammer', 'ok'],
+  for (const [n, s] of [['Cyberbear™', 'banned'], ['Obsidian Ocelot™', 'banned'], ['Cyberwolf™', 'ok'], ['HI Drink Master 5000', 'ok'], ['Shining Finger', 'ok'], ['VIC Jammer', 'ok'],
     ['Hammered Ind Cyberliver', 'ok'], ['Rocklin MIRD113 Gun Hand', 'ok'], ['Animal Behavior Chip', 'ok'], ['Signal Jammer', 'ok'], ['Bad Touch', 'banned'], ['Neuroport', 'banned'], ['Morale Boost', 'banned'],
-    ['Punknaught Core', 'banned'], ['HusTool', 'changed'], ['Dayton M405 AdZep', 'changed'], ['Slam Dance Ballistic Harpoon', 'changed'], ['Garage', 'changed'], ['Roller Derby Skates', 'unlisted'], ['Heavy Pistol', 'ok']])
+    ['Punknaught Core', 'banned'], ['HusTool', 'ok'], ['Dayton M405 AdZep', 'ok'], ['Slam Dance Ballistic Harpoon', 'ok'], ['Garage', 'ok'], ['Roller Derby Skates', 'unlisted'], ['Heavy Pistol', 'ok']])
     assert.equal(get(n).st, s, n);
   for (const i of d.items) if (i.src.some((s) => s.c.startsWith('RUSH:'))) assert.equal(i.st, 'ok', i.n);
+});
+test('HQ improvements use the server rules prices', () => {
+  const cost = (n) => d.items.find((i) => i.n === n && i.in.includes('home/hq-home-improvements'));
+  for (const [n, eb, c] of [['Garage', 5000, '5,000eb, then 1,000eb to upgrade'], ['Evidence Wall', 1000, '1,000eb, then 5,000eb to upgrade'], ['Training Area', 5000, '5,000eb, then 1,000eb to upgrade'], ['Workstation', 5000, '5,000eb, then 5,000eb to upgrade']]) { assert.equal(cost(n).eb, eb, n); assert.equal(cost(n).cost, c, n); }
+  for (const i of d.items) if (i.in.includes('home/hq-home-improvements') && i.st !== 'banned') assert.ok(i.eb, i.n);
 });
 test('prices read correctly', () => {
   assert.deepEqual(parseCost('1,000eb (V Expensive)'), { min: 1000, unit: null, text: '1,000eb', tier: 'Very Expensive' });
@@ -109,7 +114,9 @@ test('rule tags have text and reach the right items', () => {
     const open = []; for (const [, close, tag, void_] of tags[t.id].h.matchAll(/<(\/)?([a-z0-9]+)[^>]*?(\/)?>/g)) { assert.match(tag, /^(p|strong|em|br|ul|ol|li|a|h3|details|summary|div|table|tr|td|th)$/, t.id); if (tag === 'br' || void_) continue; if (close) assert.equal(open.pop(), tag, t.id); else open.push(tag); }
     assert.equal(open.length, 0, t.id);
   }
-  for (const i of d.items) if (i.st === 'changed') assert.ok(i.g?.some((g) => tags[g].k), `${i.n} has no house rule to open`);
+  // Neighbours in a list match: a tag covers its whole category unless the doc's rule is about homebrew or a phrase in the text.
+  for (const t of defs) if (t.in && !t.text && !t.homebrewOnly) for (const i of d.items) if (i.st !== 'banned' && i.in.some((c) => t.in.some((x) => c === x || c.startsWith(`${x}/`)) && !t.not?.includes(c)) && !i.in.some((c) => t.not?.includes(c))) assert.ok(i.g?.includes(t.id), `${i.n} is missing ${t.id}`);
+  for (const n of ['Brainwasher', 'HusTool', 'Dayton M405 AdZep', 'Slam Dance Ballistic Harpoon', 'Garage', 'Lounge']) assert.ok(get(n).g?.some((g) => tags[g].k), `${n} has no server rule to open`);
   assert.ok(has('Healing Factor', 'advanced-bioware') && !has('Healing Factor', 'bioware'));
   assert.ok(has('Mood Skin', 'bioware') && !has('Mood Skin', 'advanced-bioware'));
   assert.ok(has('Cyberwolf™', 'cyberpets') && has('Brainwasher', 'no-effect'));

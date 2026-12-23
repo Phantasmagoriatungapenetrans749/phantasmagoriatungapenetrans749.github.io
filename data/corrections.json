@@ -51,5 +51,8 @@
   "coveredBy": {
     "Neurochemical Memory Compound": "Neurochemical Memory Receptors",
     "Advanced Bioware Vat": "Advanced Installation"
+  },
+  "rulesNames": {
+    "Training Room": "Training Area"
   }
 }
