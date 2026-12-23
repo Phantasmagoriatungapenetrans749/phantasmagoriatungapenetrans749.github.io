@@ -105,3 +105,14 @@
 .tag .text details { margin-top: 8px; padding: 0; } .tag .text details summary { font-size: 17px; } .tag .text details > :not(summary) { margin-left: 14px; margin-right: 14px; } .tag .text details > :last-child { margin-bottom: 12px; }
 .tag .text details summary::before { display: none; } .tag .text details:not([open]) summary { border-bottom: 0; } .tag .text details:not([open]) summary::after { transform: rotate(45deg); margin: -4px 0 0 auto; }
 .ruling a { text-underline-offset: 3px; }
+
+/* Smaller groups inside a long category: under the open category in the side menu, or a swipeable row on small screens. */
+.kind.group { position: static; font-size: 18px; padding: 12px 10px 6px; border-color: var(--line); color: var(--muted); }
+.group + .kind.group { padding-top: 8px; } .rows + .kind.group { margin-top: 10px; }
+.rail .sub { display: grid; margin: 0 0 4px 12px; border-left: 1px solid var(--line); }
+.rail .sub a { font-size: 14px; padding-top: 4px; padding-bottom: 4px; }
+.kinds { display: none; }
+@media (max-width: 1099px) {
+  .kinds { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(var(--gut) * -1) 4px; padding: 2px var(--gut) 10px; scrollbar-width: none; } .kinds::-webkit-scrollbar { display: none; }
+  .kinds a { flex: none; padding: 7px 12px; border: 1px solid var(--line); font: 600 16px/1.2 var(--d); text-decoration: none; } .kinds a[aria-current] { background: var(--blue); border-color: var(--blue); }
+}

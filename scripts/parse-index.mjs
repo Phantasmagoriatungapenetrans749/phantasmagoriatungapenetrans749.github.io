@@ -44,6 +44,8 @@ function place(h2, h3, h4) {
   if (h2 === 'RETROFITS') return { group, sub: 'Retrofits' };
   if (h3 === 'VEHICLE UPGRADES' && group === 'vehicles')
     return { group, sub: 'Vehicle upgrades', fits: !h4 || /UNCATEGORI/.test(h4) ? null : sentence(h4) };
+  const types = h3.match(/^(AIR|GROUND|SEA) VEHICLE TYPES$/); // The base models sit with the vehicles built on them.
+  if (types) return { group, sub: label(`${types[1]} VEHICLES`, group) };
   if (h3 === 'CYBERLIMBS') return { group, sub: h4.toLowerCase() === 'foundational' ? 'Cyberlimbs' : 'Cyberlimb options' };
   if (h3 === 'BRAND-NAME PACKAGES') return { group, sub: 'Brand-name packages' };
   if (h3.startsWith('POWERED ARMOR (ACPA)') && h4) return { group, sub: sentence(h4) };

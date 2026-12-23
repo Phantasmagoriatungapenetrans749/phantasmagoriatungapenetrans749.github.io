@@ -19,7 +19,7 @@
     { "id": "cryotank", "label": "Cryotanks", "doc": "rules", "sections": ["Cryotanks"], "names": ["Cryotank"] },
     { "id": "upgrading", "label": "Getting an upgrade made", "doc": "rules", "sections": ["Upgrade Expertise"], "in": ["upgrades"], "not": ["upgrades/retrofits"] },
     { "id": "weapon-license", "label": "Weapon licenses", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["Weapons", "MECs"], "in": ["weapons"] },
-    { "id": "vehicle-license", "label": "Vehicle licenses", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["Driving and Watercraft Licenses", "Weapons"], "in": ["vehicles/air-vehicles", "vehicles/ground-vehicles", "vehicles/sea-vehicles", "vehicles/unique-vehicles", "vehicles/air-vehicle-types", "vehicles/ground-vehicle-types", "vehicles/sea-vehicle-types"] },
+    { "id": "vehicle-license", "label": "Vehicle licenses", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["Driving and Watercraft Licenses", "Weapons"], "in": ["vehicles/air-vehicles", "vehicles/ground-vehicles", "vehicles/sea-vehicles", "vehicles/unique-vehicles"] },
     { "id": "mec-license", "label": "MEC license", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["MECs", "Pharmaceuticals"], "in": ["armor/powered-armor-mec"] },
     { "id": "drug-license", "label": "Pharmaceutical license", "doc": "rules", "sections": ["Licenses & Registration"], "part": ["Pharmaceuticals", null], "in": ["drugs/pharmaceuticals"] },
 

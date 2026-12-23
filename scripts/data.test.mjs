@@ -31,6 +31,17 @@ test('rulings match the server rules', () => {
     assert.equal(get(n).st, s, n);
   for (const i of d.items) if (i.src.some((s) => s.c.startsWith('RUSH:'))) assert.equal(i.st, 'ok', i.n);
 });
+test('long categories are split, and every item has a group', () => {
+  const at = (n, c) => d.items.find((i) => i.n === n && i.in.includes(c)).k[c];
+  for (const g of d.groups) for (const s of g.subs) if (s.kinds) for (const i of d.items) if (i.in.includes(`${g.id}/${s.id}`)) assert.ok(s.kinds.some((k) => k.id === i.k?.[`${g.id}/${s.id}`]), i.n);
+  for (const [n, k] of [['Kevlar®', 'kevlar'], ['Snake Suit', 'light-armorjack'], ['Skid Row Trench', 'flak'], ['EOD Suit', 'flak']]) assert.equal(at(n, 'armor/armor'), k, n);
+  for (const [n, k] of [['Helicopter', 'helicopters'], ['Bell AH-101 Gunship', 'helicopters'], ['SovOil Mi-60', 'av-4-aerodynes'], ['Dayton M405 AdZep', 'aerozeps'], ['Militech Wasp', 'gyrocopters']]) assert.equal(at(n, 'vehicles/air-vehicles'), k, n);
+  assert.ok(!d.groups.some((g) => g.subs.some((s) => /vehicle-types/.test(s.id))));
+});
+test('ACPAs are banned, but Metalgear armor with the same name is not', () => {
+  for (const i of d.items) if (i.in.some((c) => c.startsWith('armor/acpa'))) assert.equal(i.st, 'banned', i.n);
+  assert.equal(d.items.find((i) => i.n === 'Metalgear®' && i.in.includes('armor/armor')).st, 'ok');
+});
 test('HQ improvements use the server rules prices', () => {
   const cost = (n) => d.items.find((i) => i.n === n && i.in.includes('home/hq-home-improvements'));
   for (const [n, eb, c] of [['Garage', 5000, '5,000eb, then 1,000eb to upgrade'], ['Evidence Wall', 1000, '1,000eb, then 5,000eb to upgrade'], ['Training Area', 5000, '5,000eb, then 1,000eb to upgrade'], ['Workstation', 5000, '5,000eb, then 5,000eb to upgrade']]) { assert.equal(cost(n).eb, eb, n); assert.equal(cost(n).cost, c, n); }

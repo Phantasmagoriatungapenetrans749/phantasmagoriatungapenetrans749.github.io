@@ -31,6 +31,8 @@ const itemRules = new Map(Object.entries(rulings.items).map(([k, v]) => [norm(k)
 const ruleOf = (c) => { const r = c.startsWith('RUSH:') ? 'ok' : rulings.sources[c]; return typeof r === 'string' ? { status: r } : r; };
 function rule(it) {
   const codes = it.sources.map((s) => s.code);
+  const whole = it.places.map(([g, s]) => rulings.categories[`${g}/${slugify(s)}`]).find(Boolean);
+  if (whole) return whole;
   const named = itemRules.get(norm(it.name));
   if (named && !(named.status === 'ok' && codes.some((c) => c.startsWith('RUSH:')))) return named;
   if (it.group === 'upgrades' && !codes.some((c) => c.startsWith('RUSH:'))) return rulings.officialUpgrades;
@@ -84,6 +86,18 @@ const flat = (s) => s.toLowerCase().replace(/-/g, '');
 const tagsFor = (it, own) => tagDefs.filter((t) => t.names?.some((n) => norm(n) === norm(it.name))
   || (inAny(it, t.in) && !inAny(it, t.not) && (!t.homebrewOnly || own) && (!t.text || (own && flat(text(own.h)).includes(flat(t.text)))))).map((t) => t.id);
 
+// Smaller groups inside the long categories: light armorjack, helicopters, and so on.
+const kinds = Object.fromEntries(Object.entries(read('kinds')).filter(([k]) => k !== '_about').map(([c, l]) => [c, l.map((k) => ({ ...k, id: slugify(k.label), set: new Set((k.names ?? []).map(norm)) }))])), unsorted = [];
+const CALLED = 'Aerozep|AV-4|AV-9|Gyrocopter|Helicopter|Compact Groundcar|High Performance Groundcar|Super Groundcar|Roadbike|Superbike|Jetski|Speedboat|Cabin Cruiser|Yacht|Submarine';
+function kindOf(it, own, c) {
+  const list = kinds[c], n = norm(it.name), type = own?.f?.find(([k]) => /^armor type$/i.test(k))?.[1];
+  const called = own && text(own.h).match(new RegExp(`\\bis an? (?:\\d+ SDP )?(${CALLED})\\b`, 'i'))?.[1].toLowerCase();
+  const hit = list.find((k) => k.set.has(n)) ?? list.find((k) => k.starts?.some((s) => n.startsWith(`${norm(s)} `))) ?? list.find((k) => k.type && type && norm(text(type)) === norm(k.type)) ?? list.find((k) => k.says && called === k.says.toLowerCase());
+  if (!hit) unsorted.push(`${it.name} (${c})`);
+  return (hit ?? list.find((k) => k.other)).id;
+}
+for (const [c, l] of Object.entries(kinds)) for (const k of l) for (const n of k.names ?? []) if (!items.some((it) => norm(it.name) === norm(n) && inAny(it, [c]))) tagTrouble.push(`kinds.json, ${c}: no item called ${n}`);
+
 // 7. The server rules set the price of the HQ improvements that come from official books.
 const priceTrouble = [], setPrices = hbDocs.rules.find((s) => s.title === 'Purchasing Improvements')?.blocks.flatMap((b) => b.table?.slice(1) ?? []) ?? [];
 for (const [name, cost, upgrade] of setPrices.map((r) => r.map((c) => text(c.h)))) {
@@ -127,8 +141,9 @@ const outItems = items.map((it, i) => {
     if (!info[it.slug]) noText.push(`${it.name} (${hits[i].map((h) => h.code).join(', ')})`);
   }
   const g = r.status === 'banned' ? [] : tagsFor(it, info[it.slug]);
-  return { id: it.slug, n: it.name, ...(g.length && { g }), in: it.places.map(([g, s]) => subId(g, s)), eb: it.cost.min, cost: it.cost.text, ...(it.cost.tier && { tier: it.cost.tier }), ...(it.cost.unit && { per: it.cost.unit }),
-    src: sources, ...(info[it.slug] && { t: 1 }), st: r.status, ...(r.note && { note: r.note }), ...(it.foundational && { base: 1 }),
+  const k = Object.fromEntries(it.places.map(([a, b]) => subId(a, b)).filter((c) => kinds[c]).map((c) => [c, kindOf(it, info[it.slug], c)]));
+  return { id: it.slug, n: it.name, ...(g.length && { g }), ...(Object.keys(k).length && { k }), in: it.places.map(([g, s]) => subId(g, s)), eb: it.cost.min, cost: it.cost.text, ...(it.cost.tier && { tier: it.cost.tier }), ...(it.cost.unit && { per: it.cost.unit }),
+    src: sources, ...(info[it.slug] && { t: 1 }), st: r.status, ...(r.note && { note: r.note }), ...(r.staff && { staff: 1 }), ...(it.foundational && { base: 1 }),
     ...((it.eligible || it.fits.length) && { fits: it.eligible ?? it.fits.join('; ') }), ...(targets[i].length && { on: targets[i].map((x) => items[x].slug) }), ...(mods[i].length && { mods: mods[i].map((x) => items[x].slug) }) };
 });
 const usedBooks = new Set(outItems.flatMap((i) => i.src.map((s) => s.c)));
@@ -136,7 +151,7 @@ fs.mkdirSync('src/data', { recursive: true });
 fs.writeFileSync('src/data/info.json', JSON.stringify(info));
 fs.writeFileSync('src/data/tags.json', JSON.stringify(tags));
 fs.writeFileSync('src/data/index.json', JSON.stringify({
-  asOf: rulings.asOf, rules: rulesUrl, approved: `${rulesUrl}#heading=${hbDocs.rules.find((s) => s.title === 'Approved Content')?.id ?? ''}`, groups: GROUPS.map(([id, l]) => ({ id, label: l, subs: subs[id] })),
+  asOf: rulings.asOf, rules: rulesUrl, approved: `${rulesUrl}#heading=${hbDocs.rules.find((s) => s.title === 'Approved Content')?.id ?? ''}`, groups: GROUPS.map(([id, l]) => ({ id, label: l, subs: subs[id].map((s) => (kinds[`${id}/${s.id}`] ? { ...s, kinds: kinds[`${id}/${s.id}`].filter((k) => outItems.some((i) => i.k?.[`${id}/${s.id}`] === k.id)).map((k) => ({ id: k.id, label: k.label, ...(k.names && !k.other && { first: outItems.find((i) => norm(i.n) === norm(k.names[0]) && i.k?.[`${id}/${s.id}`] === k.id)?.id }), ...(k.other && { other: 1 }) })) } : s)) })),
   books: Object.fromEntries(Object.entries(books).filter(([c]) => usedBooks.has(c)).map(([c, b]) => [c, { t: b.title.replace(/^Cyberpunk: /, ''), ...(b.url && { u: b.url.replace(/\/edit.*$/, '/edit') }), ...(hb.credits(c) && { by: hb.credits(c) }) }])),
   items: outItems,
 }));
@@ -145,9 +160,9 @@ const STANDARD = { 5: 'Dirt Cheap', 10: 'Cheap', 20: 'Everyday', 50: 'Costly', 1
 const tiers = rows.filter((r) => r.cost.tier && STANDARD[r.cost.min] && STANDARD[r.cost.min] !== r.cost.tier).map((r) => `line ${r.line}: ${r.name}: ${r.cost.text} is marked ${r.cost.tier}, usually ${STANDARD[r.cost.min]}`);
 const section = (t, l) => `${t} (${l.length})\n${l.map((x) => `  ${x}`).join('\n')}\n`;
 const report = [`${rows.length} rows, ${items.length} items after folding repeats`, `Rulings: ${JSON.stringify(count)}`, `Homebrew items with their full text: ${Object.keys(info).length} of ${homebrew}`, '',
-  section('Server rules prices that found no item', priceTrouble), section('Tags whose rule text is missing (fix data/tags.json)', tagTrouble), section('Problems in the index', problems), section('Price and price category disagree', tiers), section('Index prices to update (the site already uses the homebrew doc\'s price)', priceDiff), section('Homebrew price labels that don\'t match the amount', labels), section('Homebrew items not found in their doc', noText), section('Hidden: removed from their doc but still in the index', hidden)].join('\n');
+  section('Server rules prices that found no item', priceTrouble), section('Tags or groups that need a fix (data/tags.json, data/kinds.json)', tagTrouble), section('Not in a group yet, shown under Other (data/kinds.json)', unsorted), section('Problems in the index', problems), section('Price and price category disagree', tiers), section('Index prices to update (the site already uses the homebrew doc\'s price)', priceDiff), section('Homebrew price labels that don\'t match the amount', labels), section('Homebrew items not found in their doc', noText), section('Hidden: removed from their doc but still in the index', hidden)].join('\n');
 fs.writeFileSync('src/data/report.txt', report);
 console.log(report.split('\n').slice(0, 3).join('\n') + `\n${problems.length} problems, ${tiers.length + priceDiff.length} price mismatches (src/data/report.txt)`);
 for (const t of priceTrouble) console.log(`::warning::${t}`);
-for (const t of tagTrouble) console.log(`::warning::Tag ${t}`);
+for (const t of tagTrouble) console.log(`::warning::${t}`);
 if (problems.length > 25) { console.error('Too many problems to publish safely. See src/data/report.txt'); process.exit(1); }

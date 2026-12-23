@@ -10,7 +10,10 @@ export function helpers(d, base) {
   const byId = new Map(d.items.map((i) => [i.id, i]));
   const place = new Map(d.groups.flatMap((g) => g.subs.map((s) => [`${g.id}/${s.id}`, { g, s }])));
   const itemUrl = (id) => `${base}item/${id}/`;
-  const catUrl = (path) => { const [c, s] = path.split('/'); return `${base}?c=${c}${s ? `&s=${s}` : ''}`; };
+  const catUrl = (path) => { const [c, s, k] = path.split('/'); return `${base}?c=${c}${s ? `&s=${s}` : ''}${k ? `&k=${k}` : ''}`; };
+  // The smaller group an item belongs to inside a long category, such as light armorjack or helicopters.
+  const kind = (i, p) => { const id = i.k?.[p]; return id ? place.get(p).s.kinds.find((k) => k.id === id) : null; };
+  const inKind = (items, p, k) => { const its = items.filter((i) => i.k?.[p] === k.id), at = its.findIndex((i) => i.id === k.first); return at > 0 ? [its[at], ...its.slice(0, at), ...its.slice(at + 1)] : its; };
   const pages = (p) => (p?.length ? `p. ${p.join(', ')}` : '');
   const sourceUrl = (s, page = s.p?.[0]) => {
     const u = d.books[s.c].u; if (!u) return null;
@@ -34,7 +37,7 @@ export function helpers(d, base) {
   };
   function detail(i, info, tags) {
     const upgrade = i.in[0].startsWith('upgrades/');
-    const where = i.in.map((p) => { const { g, s } = place.get(p); return `<a href="${catUrl(p)}" data-cat="${p}">${esc(g.label)}: ${esc(s.label)}</a>`; }).join('<br>');
+    const where = i.in.map((p) => { const { g, s } = place.get(p); return `<a href="${catUrl(p)}" data-cat="${p}">${esc(g.label)}: ${esc(s.label)}</a>${kind(i, p) ? ` / <a href="${catUrl(`${p}/${kind(i, p).id}`)}" data-cat="${p}/${kind(i, p).id}">${esc(kind(i, p).label)}</a>` : ''}`; }).join('<br>');
     const own = i.t ? (info ? `<div class="text">${facts(info.f)}${info.h}</div><p class="from">From <a href="${esc(sourceUrl(i.src.find((s) => s.c === info.c)))}" target="_blank" rel="noopener">${esc(d.books[info.c].t)}</a>${d.books[info.c].by ? `, by ${esc(d.books[info.c].by)}` : ''}.</p>` : '<p class="aside">Loading the rules…</p>') : '';
     const elsewhere = i.t ? i.src.filter((s) => (info ? s.c !== info.c : !isHomebrew(s.c))) : i.src;
     const src = elsewhere.map((s) => {
@@ -44,7 +47,7 @@ export function helpers(d, base) {
     return `<p class="where">${where}</p>
 <h1 tabindex="-1">${esc(i.n)}</h1>
 <p class="price"><b>${price(i)}</b>${i.tier ? `<span>${esc(i.tier)}</span>` : ''}${upgrade ? '<span>in materials</span>' : ''}</p>
-<div class="ruling ${i.st}"><strong>${STATUS[i.st][0]}</strong>${i.note ? `<p>${esc(i.note)}</p>` : ''}${i.st === 'banned' || i.st === 'unlisted' ? `<p><a href="${esc(d.approved)}" target="_blank" rel="noopener">See the server rules</a></p>` : ''}</div>
+<div class="ruling ${i.st}"><strong>${STATUS[i.st][0]}</strong>${i.note ? `<p>${esc(i.note)}</p>` : ''}${(i.st === 'banned' && !i.staff) || i.st === 'unlisted' ? `<p><a href="${esc(d.approved)}" target="_blank" rel="noopener">See the server rules</a></p>` : ''}</div>
 ${tagList(i, tags)}
 <div class="actions"><button type="button" data-save="list" data-id="${i.id}" aria-pressed="false">Add to list</button><button type="button" data-save="compare" data-id="${i.id}" aria-pressed="false">Compare</button><button type="button" data-copy="${itemUrl(i.id)}">Copy link</button></div>
 ${own}
@@ -58,7 +61,7 @@ ${i.base ? '<p class="aside">Foundational cyberware. Options are installed into 
   function row(i, showPlace, current) {
     const s = i.src[0], u = sourceUrl(s), more = i.src.length > 1 ? ` <small>+${i.src.length - 1}</small>` : '';
     const label = `<span class="bk">${esc(d.books[s.c].t)}</span>${s.p ? ` <span class="num">p. ${s.p[0]}</span>` : ''}${more}`;
-    const flag = STATUS[i.st][1], cat = showPlace ? place.get(i.in[0]).s.label : i.in[0].startsWith('upgrades/') || i.fits ? i.fits ?? '' : '';
+    const flag = STATUS[i.st][1], own = kind(i, i.in[0]), cat = showPlace ? (own && !own.other ? own : place.get(i.in[0]).s).label : i.in[0].startsWith('upgrades/') || i.fits ? i.fits ?? '' : '';
     return `<li class="${i.st}"><a class="main" href="${itemUrl(i.id)}" data-item="${i.id}"${current ? ' aria-current="true"' : ''}><span class="name">${esc(i.n)}${flag ? ` <em>${flag}</em>` : ''}</span><span class="cat">${esc(cat)}</span><span class="cost num">${i.cost ? price(i) : '<small>No price</small>'}</span></a>${i.t && isHomebrew(s.c)
       ? `<a class="src hb" href="${itemUrl(i.id)}" data-item="${i.id}" tabindex="-1">${label}</a>`
       : u ? `<a class="src${isHomebrew(s.c) ? ' hb' : ''}" href="${esc(u)}" target="_blank" rel="noopener" title="Open the rules in ${esc(d.books[s.c].t)}">${label}<i aria-hidden="true">↗</i></a>`
@@ -72,5 +75,5 @@ ${i.base ? '<p class="aside">Foundational cyberware. Options are installed into 
     const { s } = place.get(i.in[0]);
     return [i.cost ? `${i.cost}${i.per ? ` ${i.per}` : ''}${i.tier ? ` (${i.tier})` : ''}` : null, s.label, STATUS[i.st][0], `Rules: ${i.src.map((x) => `${d.books[x.c].t} ${pages(x.p)}`.trim()).join(', ')}`].filter(Boolean).join(' · ');
   };
-  return { byId, place, sourceUrl, itemUrl, catUrl, detail, row, home, countIn, summary };
+  return { byId, place, inKind, sourceUrl, itemUrl, catUrl, detail, row, home, countIn, summary };
 }

@@ -26,11 +26,11 @@ let listTitle = 'RUSH Index', state = {}, open = null, pushed = false, lastFocus
 
 const read = () => {
   const p = new URLSearchParams(location.search);
-  return { q: p.get('q') ?? '', c: p.get('c') ?? '', s: p.get('s') ?? '', max: +p.get('max') || 0, src: p.get('src') ?? '', sort: p.get('sort') ?? '', ok: p.get('ok') === '1' };
+  return { q: p.get('q') ?? '', c: p.get('c') ?? '', s: p.get('s') ?? '', k: p.get('k') ?? '', max: +p.get('max') || 0, src: p.get('src') ?? '', sort: p.get('sort') ?? '', ok: p.get('ok') === '1' };
 };
 const listUrl = (s = state) => {
   const p = new URLSearchParams();
-  for (const k of ['q', 'c', 's', 'src', 'sort']) if (s[k]) p.set(k, s[k]);
+  for (const k of ['q', 'c', 's', 'k', 'src', 'sort']) if (s[k]) p.set(k, s[k]);
   if (s.max) p.set('max', s.max); if (s.ok) p.set('ok', '1');
   const t = p.toString(); return base + (t ? `?${t}` : '');
 };
@@ -40,13 +40,15 @@ const inCat = (i, p) => !p || i.in.some((x) => x === p || x.startsWith(`${p}/`))
 const inBook = (i, b) => !b || (b === 'hb' ? i.src.some((s) => isHomebrew(s.c)) : b === 'off' ? i.src.some((s) => !isHomebrew(s.c)) : i.src.some((s) => s.c === b));
 
 function compute(s) {
-  const found = search(s.q), scoped = found.items.filter((i) => inCat(i, path(s)));
+  const found = search(s.q), scoped = found.items.filter((i) => inCat(i, path(s)) && (!s.k || i.k?.[path(s)] === s.k));
   const pre = scoped.filter((i) => inBook(i, s.src) && !(s.ok && i.st === 'banned'));
   const items = s.max ? pre.filter((i) => i.eb !== null && i.eb <= s.max) : [...pre];
   const by = { low: (a, b) => (a.eb ?? Infinity) - (b.eb ?? Infinity), high: (a, b) => (b.eb ?? -1) - (a.eb ?? -1), az: (a, b) => a.n.localeCompare(b.n) }[s.sort];
   if (by) items.sort(by);
   return { items, fuzzy: found.fuzzy, scoped: scoped.length, everywhere: found.items.length, unpriced: s.max ? pre.filter((i) => i.eb === null).length : 0 };
 }
+
+const kindLinks = (s, all) => [...(all ? [{ id: '', label: 'All' }] : []), ...s.kinds].map((k) => { const to = `${state.c}/${s.id}${k.id ? `/${k.id}` : ''}`; return `<a href="${v.catUrl(to)}" data-cat="${to}"${k.id === state.k ? ' aria-current="page"' : ''}>${esc(k.label)}</a>`; }).join('');
 
 function renderList(r) {
   const p = path(state), grouped = state.c && !state.q && !state.sort;
@@ -57,9 +59,21 @@ function renderList(r) {
     for (const s of g?.subs ?? []) {
       const id = `${g.id}/${s.id}`; if (p !== g.id && p !== id) continue;
       const its = r.items.filter((i) => i.in.includes(id)); if (!its.length || left <= 0) continue;
+      const big = p === id, kinds = s.kinds && !(big && state.k) ? s.kinds.map((k) => [k, v.inKind(its, id, k)]).filter(([, l]) => l.length) : null;
+      if (kinds) {
+        if (!big) html += `<h2 class="group"><span>${esc(s.label)}</span><span class="num">${its.length}</span></h2>`;
+        for (const [k, l] of kinds) {
+          if (left <= 0) break;
+          html += `<${big ? 'h2 class="group"' : 'h3 class="group kind"'}><span>${esc(k.label)}</span><span class="num">${l.length}</span></${big ? 'h2' : 'h3'}><ul class="rows">${l.slice(0, left).map((i) => v.row(i, false, i.id === open)).join('')}</ul>`;
+          left -= l.length; shown.push(...l);
+        }
+        continue;
+      }
       html += `${p === id ? '' : `<h2 class="group"><span>${esc(s.label)}</span><span class="num">${its.length}</span></h2>`}<ul class="rows">${its.slice(0, left).map((i) => v.row(i, false, i.id === open)).join('')}</ul>`;
       left -= its.length; shown.push(...its);
     }
+    const cur = g?.subs.find((s) => s.id === state.s);
+    if (cur?.kinds) html = `<nav class="kinds" aria-label="${esc(cur.label)}">${kindLinks(cur, true)}</nav>${html}`;
   } else { shown = r.items; html = `<ul class="rows">${r.items.slice(0, limit).map((i) => v.row(i, true, i.id === open)).join('')}</ul>`; }
   if (shown.length > limit || (grouped && r.items.length > limit)) html += '<div id="more"></div>';
   if (r.unpriced && r.items.length) html += `<p class="aside">${many(r.unpriced)} without a fixed price ${r.unpriced === 1 ? "isn't" : "aren't"} shown.</p>`;
@@ -82,13 +96,14 @@ function renderRail() {
     const on = a.dataset.cat === state.c, li = a.parentElement;
     on && !state.s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     li.querySelector('ul')?.remove(); li.classList.toggle('open', on);
-    if (on) li.insertAdjacentHTML('beforeend', `<ul>${d.groups.find((g) => g.id === state.c).subs.map((s) => `<li><a href="${v.catUrl(`${state.c}/${s.id}`)}" data-cat="${state.c}/${s.id}"${s.id === state.s ? ' aria-current="page"' : ''}>${esc(s.label)}</a></li>`).join('')}</ul>`);
+    if (on) li.insertAdjacentHTML('beforeend', `<ul>${d.groups.find((g) => g.id === state.c).subs.map((s) => `<li><a href="${v.catUrl(`${state.c}/${s.id}`)}" data-cat="${state.c}/${s.id}"${s.id === state.s && !state.k ? ' aria-current="page"' : ''}>${esc(s.label)}</a>${s.id === state.s && s.kinds ? `<div class="sub">${kindLinks(s)}</div>` : ''}</li>`).join('')}</ul>`);
   }
 }
 
 function render() {
   const g = d.groups.find((x) => x.id === state.c); if (!g) state.c = state.s = '';
   if (g && !g.subs.some((s) => s.id === state.s)) state.s = '';
+  const sub = g?.subs.find((s) => s.id === state.s), kind = sub?.kinds?.find((k) => k.id === state.k); if (!kind) state.k = '';
   if (document.activeElement !== el.q) el.q.value = state.q;
   el.max.value = state.max ? nf(state.max) : ''; el.src.value = state.src; el.sort.value = state.sort; el.ok.checked = state.ok;
   el.cat.innerHTML = '<option value="">All categories</option>' + d.groups.map((x) => (x.id === state.c
@@ -97,7 +112,7 @@ function render() {
   el.cat.value = path(state);
   el.clear.hidden = !(state.max || state.src || state.ok || state.sort);
   renderRail(); limit = PAGE;
-  document.title = listTitle = `${state.q || (g ? g.subs.find((s) => s.id === state.s)?.label ?? g.label : '')}${state.q || g ? ' · ' : ''}RUSH Index`;
+  document.title = listTitle = `${state.q || ((kind ?? sub ?? g)?.label ?? '')}${state.q || g ? ' · ' : ''}RUSH Index`;
 
   if (!state.q && !state.c && !state.max && !state.src && !state.ok && !state.sort) {
     el.status.textContent = `${nf(d.items.length)} items. Search, set a budget, or pick a category.`;
@@ -105,7 +120,7 @@ function render() {
   }
   el.shell.classList.remove('at-home');
   const r = compute(state);
-  const place = g ? ` in ${g.subs.find((s) => s.id === state.s)?.label ?? g.label}` : '';
+  const place = g ? ` in ${(kind ?? sub ?? g).label}` : '';
   el.status.textContent = r.fuzzy && r.items.length ? `No exact match for “${state.q}”. Closest names:` : `${many(r.items.length)}${place}${state.max ? ` for ${nf(state.max)}eb or less` : ''}`;
   r.items.length ? renderList(r) : empty(r);
 }
@@ -154,11 +169,11 @@ document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
   const item = e.target.closest('[data-item]'), cat = e.target.closest('[data-cat]'), act = e.target.closest('[data-act]')?.dataset.act;
   if (item) { e.preventDefault(); openItem(item.dataset.item); }
-  else if (cat) { e.preventDefault(); const [c, s = ''] = cat.dataset.cat.split('/'); el.q.value = ''; go({ c, s, q: '' }); scrollTo(0, 0); }
+  else if (cat) { e.preventDefault(); const [c, s = '', k = ''] = cat.dataset.cat.split('/'); el.q.value = ''; go({ c, s, k, q: '' }); scrollTo(0, 0); }
   else if (act === 'filters') go({ max: 0, src: '', ok: false, sort: '' });
-  else if (act === 'cat') go({ c: '', s: '' });
-  else if (act === 'all') { el.q.value = ''; go({ q: '', c: '', s: '', max: 0, src: '', ok: false, sort: '' }); }
-  else if (e.target.closest('.logo')) { e.preventDefault(); el.q.value = ''; go({ q: '', c: '', s: '', max: 0, src: '', ok: false, sort: '' }); scrollTo(0, 0); }
+  else if (act === 'cat') go({ c: '', s: '', k: '' });
+  else if (act === 'all') { el.q.value = ''; go({ q: '', c: '', s: '', k: '', max: 0, src: '', ok: false, sort: '' }); }
+  else if (e.target.closest('.logo')) { e.preventDefault(); el.q.value = ''; go({ q: '', c: '', s: '', k: '', max: 0, src: '', ok: false, sort: '' }); scrollTo(0, 0); }
 });
 $('close').addEventListener('click', closeItem);
 el.clear.addEventListener('click', () => go({ max: 0, src: '', ok: false, sort: '' }));
@@ -173,7 +188,7 @@ el.max.addEventListener('input', () => {
 el.src.addEventListener('change', () => go({ src: el.src.value }));
 el.sort.addEventListener('change', () => go({ sort: el.sort.value }));
 el.ok.addEventListener('change', () => go({ ok: el.ok.checked }));
-el.cat.addEventListener('change', () => { const [c, s = ''] = el.cat.value.split('/'); go({ c, s }); });
+el.cat.addEventListener('change', () => { const [c, s = ''] = el.cat.value.split('/'); go({ c, s, k: '' }); });
 $('filters').addEventListener('submit', (e) => e.preventDefault());
 
 addEventListener('keydown', (e) => {

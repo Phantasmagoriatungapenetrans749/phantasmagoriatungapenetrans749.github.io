@@ -1,0 +1,91 @@
+{
+  "_about": "Smaller groups inside the long categories. An item goes in the first group that names it (names, exactly as the index spells it), whose words start its name (starts), whose type its homebrew entry lists (type), or that its homebrew text calls it (says: 'is a Helicopter with…'). Anything else lands in 'Other' and is listed in src/data/report.txt.",
+  "armor/armor": [
+    { "label": "Leathers", "names": ["Leathers"] },
+    { "label": "Kevlar", "type": "Kevlar", "names": ["Kevlar®", "Arasaka \"Nurikabe\" Cloak Suit", "Masetto AirRider", "Roller Derby Padding", "Shock Armor", "Street Viper Riding Suit"] },
+    { "label": "Light armorjack", "type": "Light Armorjack", "names": ["Light Armorjack", "Bodyweight Suit", "Corporate Island", "Executive Armor", "Laser Light Street Jacket", "Mimic Clothing Kit", "Montage Variable Clothing", "Scavenged Armor", "The Dirk Combat Jacket"] },
+    { "label": "Medium armorjack", "type": "Medium Armorjack", "names": ["Medium Armorjack", "Tactical Smart Armor"] },
+    { "label": "Heavy armorjack", "type": "Heavy Armorjack", "names": ["Heavy Armorjack", "Lotos Netsuit"] },
+    { "label": "Flak", "type": "Flak", "names": ["Flak", "Fire Brand Bunker Gear", "MechaMan Helmet", "Skid Row Trench"] },
+    { "label": "Metalgear®", "type": "Metalgear", "names": ["Light Metalgear®", "Hybrid Metalgear®", "Metalgear®", "Heavy Metalgear®"] },
+    { "label": "Shields", "type": "Shield", "names": ["Bulletproof Shield", "High-Density Bulletproof Shield", "Enduring Defender Shield", "Skid Row PackShield"] },
+    { "label": "Other armor", "other": true, "names": ["Bloodseal Underlayer", "Gibson Battlegear Badlands Ranger Jacket", "The Hellknight Armor", "TinMan Briefcase"] }
+  ],
+  "vehicles/air-vehicles": [
+    { "label": "Aerozeps", "says": "Aerozep", "names": ["Aerozep", "Dayton M405 AdZep", "Dayton Sky Queen"] },
+    { "label": "AV-4 aerodynes", "says": "AV-4", "names": ["AV-4 Multipurpose Aerodyne", "SovOil Mi-60", "Zetatech AeroCop", "Zetatech AeroVox", "Zetatech Destination", "Zetatech Heracles"] },
+    { "label": "AV-9 aerodynes", "says": "AV-9", "names": ["AV-9 Super Aerodyne"] },
+    { "label": "Gyrocopters", "says": "Gyrocopter", "names": ["Gyrocopter", "SH-45 Patroller", "SH-45 Patroller Law", "Tanson Bellhop"] },
+    { "label": "Helicopters", "says": "Helicopter", "names": ["Helicopter", "Dayton TDT 004", "Militech F-152 Autocopter"] },
+    { "label": "Other aircraft", "other": true }
+  ],
+  "vehicles/ground-vehicles": [
+    { "label": "Compact groundcars", "says": "Compact Groundcar", "names": ["Compact Groundcar", "AmeriCar Armadillo", "AmeriCar Econo Compact", "AmeriCar Family Star Van", "Diego Motors Chupacabra", "The Grundy", "Kaukaz Volkhov", "Makigai Ebi", "Militech Gorgon Security Van", "New American Motors Ambunaught m2", "TetraCorp America Corporate Bus", "TetraCorp America Luxus 15", "TetraCorp America MegaHauler", "VMW Aerojeep", "Zacatzontli Pickup Truck", "Zonda Metrocar", "Zonda Molly 1K"] },
+    { "label": "High performance groundcars", "says": "High Performance Groundcar", "names": ["High Performance Groundcar", "The Paladin 500", "Quadra Thunder-X", "Street King Combat Vehicle"] },
+    { "label": "Super groundcars", "says": "Super Groundcar", "names": ["Super Groundcar", "Sawtooth"] },
+    { "label": "Roadbikes", "says": "Roadbike", "names": ["Roadbike", "High-Performance Roadbike", "Diego Motors Range Trike", "The Harriet 100", "The Harvey 100", "The Harvey Merc", "Highway Master Artemis", "Makigai Pocket Rocket", "NovelTech-Cadillac Cybersteed", "Yang's Wheels Rickshaw", "Zonda R400 Trail", "Zonda Sliver"] },
+    { "label": "Superbikes", "says": "Superbike", "names": ["Superbike", "Zonda Parallax Cybercycle™"] },
+    { "label": "Other ground vehicles", "other": true }
+  ],
+  "vehicles/sea-vehicles": [
+    { "label": "Jetskis", "says": "Jetski", "names": ["Jetski", "Hydrosubsidium Bimac"] },
+    { "label": "Speedboats", "says": "Speedboat", "names": ["Speedboat", "Highland Defense Ullapool Raider", "Thelas Tríaina Patrol Boat", "Zetatech Moray"] },
+    { "label": "Cabin cruisers", "says": "Cabin Cruiser", "names": ["Cabin Cruiser"] },
+    { "label": "Yachts", "says": "Yacht", "names": ["Yacht"] },
+    { "label": "Underwater", "says": "Submarine", "names": ["Fife's Submersible", "SSCI Garfish Stealth Submarine", "OTEC Guppy Diving Propeller", "OTEC Nautilus Submarine"] },
+    { "label": "Other watercraft", "other": true }
+  ],
+  "vehicles/vehicle-upgrades": [
+    { "label": "Armor and defense", "names": ["Aerozep Selfsealing Gasbag", "Armored Chassis", "Bulletproof Glass", "Countermeasure System", "Cover Deployment System", "Heavy Chassis", "Light Armored Chassis", "Radar/Sonar Countermeasures", "Reinforced Drop Plating", "Reinforced Hull/Tires", "Reinforced Intakes/Blades", "Roll Cage", "Security Upgrade", "Shock Absorption Plating", "Thunder Run Heavy Armored Chassis", "Titanic Hull", "Vessel Flooding Control"] },
+    { "label": "Weapons", "names": ["Combat Plow", "Concealed Weapon Housing", "Deployable Spike Strip", "Enhanced Weapon Interface", "Guided Missile Pylon Upgrade", "Minelayer", "Mounted Weapon Auto-Feeder", "Onboard Flamethrower", "Onboard Machinegun", "Onboard Melee Weapon", "Onboard Rocket Pod", "Secondary Heavy Weapon Mount", "Vehicle Heavy Weapon Mount", "Vehicle Light Weapon Mount", "Weapon Hardpoint"] },
+    { "label": "Speed and movement", "names": ["AV-4 Engine Upgrade", "Bike Contortion System", "Dolphin Pads", "Downdraft Thrusters", "Enhanced Airframe/Aquatic IPI", "Enhanced Interface Plug Integration", "Gliding System", "High Performance Tuning", "Hover Upgrade", "Hydroplane System", "NOS", "Nuclear Power Plant", "Omni-Wheels", "Submersible Upgrade"] },
+    { "label": "Electronics and stealth", "names": ["Blackout Suite", "CitiNet Relay Array", "Cloaking Accelerator", "Communications Center", "E-WAR Suite", "Radar/Sonar System", "Silenced Engines", "Smart Vehicle System", "SovOil Spectrum SmartPaint™", "Surveillance Suite", "Vehicle Quick Change Plates"] },
+    { "label": "Seats, cargo and comfort", "names": ["Drone Bay", "Hangar", "Housing Capacity", "Opulent Vehicle Accommodations", "Quick Embark Doors", "Sealed Environment", "Seating Upgrade", "Skyhook Extraction Rig", "Smuggling Upgrade"] },
+    { "label": "Other vehicle upgrades", "other": true }
+  ],
+  "ammo/ammunition": [
+    { "label": "Rounds for many guns", "names": ["Armor-Piercing", "Basic", "Blank Ammunition", "BLANKZ™ Ammunition", "Burrowing Ammunition", "Concussion Ammunition", "Expansive", "Explosive Ammunition", "High Precision", "High Velocity", "Hyper Expansive Ammunition", "Illuminating", "Improved Smart", "Incendiary", "Junk Ammo", "Rubber", "Smart", "Smarter Ammunition", "Subsonic Ammunition", "Supercavitating Ammunition", "Tracer", "Small Game Ammo"] },
+    { "label": "Shotgun shells", "names": ["Bullet to Slug Adapter Casings", "Flash Shell", "Flechette Shell", "Militech Skeleton Key Shells", "Pepper Shell", "Stinger Shell"] },
+    { "label": "Arrows", "names": ["Arrowhypo", "Cable Arrow", "Fragmentation Arrow", "Hollow Point / Serrated Arrow", "Safe Nock Arrows", "Tracker Arrow", "Trick Arrow"] },
+    { "label": "Grenades and rockets", "names": ["Airburst", "Biotoxin", "EMP", "Firework Rocket", "Flashbang", "Incendiary Rocket", "LIDAR Ammunition", "Napalm Ammunition", "Poison", "Pulse Ammunition", "Sleep", "Smoke", "Targeting Ammunition", "Teargas", "Toxin/Neurotoxin Ammo"] },
+    { "label": "Paintballs and scents", "names": ["Air Pistol Ammo", "Arasaka Acid/Fire/Wound Salt", "Doberman 500 Marking Scent", "Isotopic Taggant", "Janus Hex Heavy Scent Ball"], "starts": ["ModBall"] },
+    { "label": "For one weapon only", "names": ["Battery Pack", "Big Dreem Ammo Brick", "Electric Bola", "Malorian Sub-Flechette Ammo", "Net Launcher Net", "Nova 757 Ammo", "Road Flare", "Rocks", "Slam Dance ElectroMag Basic", "Slam Dance ElectroMag Incendiary", "Sternmeyer M-02 Ammo", "Stickball Sanctioned Rubber", "Weeping Reaver Gen II Canisters"] },
+    { "label": "Other ammunition", "other": true, "names": ["Vial of Biotoxin", "Vial of Poison"] }
+  ],
+  "ammo/weapon-attachments": [
+    { "label": "Scopes and sights", "names": ["Infrared Nightvision Scope", "Laser Sight", "Reflex Sight", "Smart Scope", "Smartgun Link", "Sniping Scope", "Tactical Flashlight"] },
+    { "label": "Underbarrel", "names": ["Flamethrower Underbarrel", "Flamethrower White Phosphorous Canister", "Grapple Gun Underbarrel", "Grenade Launcher Underbarrel", "Micromissile Underbarrel", "Microwaver Underbarrel", "RPG-0-FK Underbarrel Rocket Launcher", "Shotgun Underbarrel", "Shotgun Underbarrel (Handguns)", "Underbarrel Camera", "Underbarrel Range Table Modification"] },
+    { "label": "Bayonets", "names": ["Airhypo Bayonet", "Bayonet", "Heavy Bayonet", "Stun Bayonet"] },
+    { "label": "Magazines", "names": ["Concealable Extended Magazine", "Drum Magazine", "Extended Magazine"] },
+    { "label": "Grips, frames and slings", "names": ["Akimbo Grip", "Cam-O-Skin Coating", "Cling Pad Grip", "Collapsing Frame", "Compatibility Rail", "Easy Assembly Kit", "Myomar Sling", "SMG Foregrip"] },
+    { "label": "Firing changes", "names": ["Ammunition Compatibility Internals", "Burst Fire SMG Internals", "CHOOH2 Aerosolizer Conversion", "ManyTruLoves SAAI Integration", "Multidraw String", "Pistol Autosear", "Power Rebuild", "Range Table Modification", "Rate Limiter Internals", "Reinforced String", "Remote Detonation Link", "Shotgun Automatic Control Group", "Silencer", "Smart Choke", "Smart Rebuild", "SMG Cyclic Internals", "Sniper Rifle Rechamber", "Tech Rebuild"] },
+    { "label": "For vehicle weapons", "names": ["Vehicle Targeting Sensors", "Vehicle Weapon Range Tuning"] },
+    { "label": "Other attachments", "other": true }
+  ],
+  "cyberware/cyberlimb-options": [
+    { "label": "Blades and built-in weapons", "names": ["Big Knucks", "Blitzkrieg Arc-Thrower", "Chain Ripp", "Cybermatrix Gang Jazzler", "Gorilla Arm", "Hello Cutie Mono-Paw", "High Five, AKA The Palm Bomb", "Mantis Blade", "Militech Congratulator Hand", "Monowire", "Projectile Launch System", "Pursuit Security Gas Jet", "Pursuit Security Personal Shredder", "Radline “Arclight”", "Rippers", "Rocklin MIRD113 Gun Hand", "Scratchers", "Slice 'N Dice", "Talon Foot", "Venom Sheath", "Wolvers"] },
+    { "label": "Popup weapons and shields", "names": ["Okamoto Cybertechnologies Ningyo Ferroshield System", "Techtronika ‘Nagant’ Popup Sniper Rifle"], "starts": ["Popup"] },
+    { "label": "Hands and arms", "names": ["Bilateral Coordination Co-Processor", "Cyberfinger Coordination Co-Processor", "Grapple Hand", "Infiltrator Hand", "Jötunngrip", "Medical Hand", "Quick Change Mount", "Rocklin Aug Quick Digits", "Subdermal Grip", "Tool Hand"] },
+    { "label": "Feet and legs", "names": ["Grip Foot", "Jump Booster", "Myomar Calves", "PerfectFit Cyberfoot", "Prehensile Cyberfoot", "Siege Foot", "Skate Foot", "Web Foot", "Zero Gravity Thrusters"] },
+    { "label": "Built-in gear", "names": ["Companion Mount", "Cyberdeck, Integrated", "Cyberpillow", "Cyberscanner, Integrated", "Flashbulb", "Holo Projector Palm", "Integrated Cyberdeck Upgrade", "Medscanner, Integrated", "PersonalPak KibbleWarmer", "Psiberstuff Watch-Man", "Shoulder Cam", "Techscanner, Integrated"] },
+    { "label": "Coverings and frames", "names": ["Extra-Jointed Cyberlimb Upgrade", "Hardened Shielding", "Plastic Covering", "Realskinn™ Covering", "Reinforced Cyberlimb Upgrade", "Spiked Cyberlimb Covers", "Sponsored Covering", "Superchrome Covering", "Sycust Limb-Lite™"] },
+    { "label": "Other cyberlimb options", "other": true }
+  ],
+  "gear/general-gear": [
+    { "label": "Medical", "names": ["Advanced Bioware Vat", "Airhypo", "Bio Pill", "Bioscanner", "Body Bag", "Bone & Tissue Glue", "Cryo-Buddy Repair Gel", "Cryopump", "Cryopump Armored Medic Pack", "Cryotank", "Medscanner", "Medtech Bag", "Multihypo", "Neurochemical Memory Compound", "Patient Retention System", "Personal CarePack", "Riot-X"] },
+    { "label": "Tools and kits", "names": ["Binary Compound", "Drone Repair Kit", "Duct Tape", "Forensics Kit", "Kaiserin \"Tunneler\" EOD Kit", "Master Mechanic's Tool Kit", "Oil", "Petrochem Nitro Ultra9", "Quick Deploy Tripod", "SovOil Lubricants", "Tech Bag", "Techscanner", "Techtool", "Weapon Fashion Kit", "Zetatech Porta-Printer"] },
+    { "label": "Stealth and break-ins", "names": ["Active Camo Blanket", "Cheating Device", "Concealment Sleeve", "Forgery Kit", "Grapple Gun", "Handprint Glove", "Lock Picking Set", "Lucifer Card", "Militech M97 Ghostsuit", "Optical Camouflage Extension", "Professional Disguise Kit", "RapiDeploy Sheath", "Retina Lens", "Scrambler/Descrambler", "Signal Jammer", "Smart Picks", "Thermal Decoy"] },
+    { "label": "Security and restraints", "names": ["ChipVault by SecSystems", "Deployable Shield", "Handcuffs", "Ion Cuffs", "Lock", "Pepper Spray", "Pursuit Security Popup Cuff", "Streetcase by SecSystems", "Weapon Retention System"], "starts": ["SecSystems Inc."] },
+    { "label": "Scanners, cameras and bugs", "names": ["Active Radar Scanner", "Audio Recorder", "Binoculars", "Bug Detector", "Chemical Analyzer", "Cybercam EX-1", "Cyberscanner", "Fiber Optic Camera", "Geiger Counter", "HI Green Light Go Sniffer", "Homing Tracer", "KTech Marking Scent", "Laser Microphone", "Metal Detector", "Optitech MagView", "Parabolic Microphone", "Radar Detector", "Recording Bug", "Sticky Camera", "Telephoto Lens", "Video Camera", "Ziggurat Rapid Response Scanner"] },
+    { "label": "Computers and comms", "names": ["Authorization Handshake Port", "Computer", "Disposable Cellphone", "Full Sync Control Rig", "Memory Chips", "Radio Communicator", "Radio Scanner/Music Player", "WorldSat Aerial Sphere", "Zetatech Tank Commander"] },
+    { "label": "Survival and travel", "names": ["Anti-Smog Breathing Mask", "Auto Level Dampening Ear Protectors", "BASE Parachute", "Carryall", "Configurable Cargo Trailer", "E VentureWare 1 Touch Habitat", "E VentureWare AirWell 50", "Esporma Environment Suit", "External Shoulder Mount", "Flashlight", "Flippers", "Glow Paint", "Glow Stick", "Hazmat Seals", "Hydro Universal Aqualung", "Inflatable Bed and Sleeping Bag", "Radiation Suit", "Road Flare", "Rope (60m/yards)", "Tent and Camping Equipment", "Umbrella", "Wingsuit"] },
+    { "label": "Music and art", "names": ["Artist's Kit", "DPI Smartsticks", "Drum Synthesizer", "Electric Guitar/Instrument", "Laser Light Electric Guitar", "MiniMag Speakers", "MochaWorks CustomBlend Instruments", "Pocket Amplifier", "Smart Artist's Kit"], "starts": ["KillStrom"] },
+    { "label": "Fun and home", "names": ["Braindance Viewer", "Branded Jumpsuit", "Chicken Coop", "HI Drink Master 3000", "HI Drink Master 5000", "Jeeves Executive Garment Bag", "ModBall Construction Kit", "Mr. Biscuit Multifood Processor", "Nymph Perfume", "PETMAX Calming Pheromone Spray", "Playing Cards", "Quadra Micro RC", "RUSH REVOLUTION® Headset", "Shower in a Can", "Video Game Platform", "Virtuality Goggles"] },
+    { "label": "Other gear", "other": true }
+  ],
+  "fashion/fashion-styles": [
+    { "label": "Asia Pop", "starts": ["Asia Pop"] }, { "label": "Bag Lady Chic", "starts": ["Bag Lady Chic"] }, { "label": "Bohemian", "starts": ["Bohemian"] }, { "label": "Businesswear", "starts": ["Businesswear"] }, { "label": "Gang Colors", "starts": ["Gang Colors"] },
+    { "label": "Generic Chic", "starts": ["Generic Chic"] }, { "label": "High Fashion", "starts": ["High Fashion"] }, { "label": "Leisurewear", "starts": ["Leisurewear"] }, { "label": "Nomad Leathers", "starts": ["Nomad Leathers"] }, { "label": "Urban Flash", "starts": ["Urban Flash"] },
+    { "label": "Other styles", "other": true }
+  ]
+}
