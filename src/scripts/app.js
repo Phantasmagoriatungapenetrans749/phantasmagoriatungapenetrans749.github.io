@@ -58,7 +58,7 @@ function renderList(r) {
     shown = [];
     for (const s of g?.subs ?? []) {
       const id = `${g.id}/${s.id}`; if (p !== g.id && p !== id) continue;
-      const its = r.items.filter((i) => i.in.includes(id)); if (!its.length || left <= 0) continue;
+      const only = p === id && s.kinds?.find((k) => k.id === state.k), its = only ? v.inKind(r.items, id, only) : r.items.filter((i) => i.in.includes(id)); if (!its.length || left <= 0) continue;
       const big = p === id, kinds = s.kinds && !(big && state.k) ? s.kinds.map((k) => [k, v.inKind(its, id, k)]).filter(([, l]) => l.length) : null;
       if (kinds) {
         if (!big) html += `<h2 class="group"><span>${esc(s.label)}</span><span class="num">${its.length}</span></h2>`;
