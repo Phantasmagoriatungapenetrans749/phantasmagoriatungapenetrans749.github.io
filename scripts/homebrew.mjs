@@ -98,6 +98,8 @@ export function makeHomebrew(docs, { headings: renamed = {}, sections: named = {
     return out;
   }
   const credits = (code) => { const s = docs[code]?.find((x) => /^contributors$/i.test(x.title)); return s ? text(s.blocks.filter((b) => !b.table).join(' ')).replace(/\.$/, '') : ''; };
+  // Only the text: the stats and price at the top of that entry belong to the other item.
+  const covered = (code, title) => { const s = docs[code]?.find((x) => x.title === title); return s ? { s, html: `<p>From the “${title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}” entry:</p>${shape(s.blocks).html}` } : null; };
   const has = (code, name) => !!(find(code, name) ?? findRow(code, name));
-  return { has, find, findRow, sectionFor, full, credits };
+  return { has, covered, find, findRow, sectionFor, full, credits };
 }

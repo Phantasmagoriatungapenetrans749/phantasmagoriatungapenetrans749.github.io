@@ -49,8 +49,17 @@ test('the homebrew doc sets the price', () => {
   assert.equal(get('Stun Bunny').eb, 1000);
   assert.equal(get('Backup Generator').cost, '1,000eb or 2,500eb');
 });
+test('items covered by another entry show its rules but not its price or stats', () => {
+  const c = get('Neurochemical Memory Compound'), v = get('Advanced Bioware Vat');
+  assert.equal(c.cost, '100eb or 250eb'); assert.equal(v.eb, 10000);
+  assert.match(info[c.id].h, /grants the user a Skill Level of 4/); assert.match(info[v.id].h, /DV21 Surgery/);
+  assert.ok(!info[c.id].f && !info[v.id].f);
+});
+test('price categories follow the amount, even where a doc has a typo', () => {
+  for (const [n, t] of [['Chalk Rounds', 'Everyday'], ['Shredding Ax', 'Premium'], ['Optimized Popup', 'Very Expensive']]) assert.equal(get(n).tier, t, n);
+});
 test('items dropped from their doc are hidden, and similar names are not', () => {
-  for (const n of ['Counterweight', 'Biotechnica Real Flavor Cigarettes']) assert.ok(!d.items.some((i) => norm(i.n) === norm(n)), n);
+  for (const n of ['Counterweight', 'Biotechnica Real Flavor Cigarettes', 'SeaTech Sea Serpent', 'SeaTech War Serpent']) assert.ok(!d.items.some((i) => norm(i.n) === norm(n)), n);
   assert.equal(get('Counterweight System').eb, 500);
   assert.match(info[get('Radline Blitzkrieg Bolt Upgrade').id].h, /Arc-Thrower/);
 });

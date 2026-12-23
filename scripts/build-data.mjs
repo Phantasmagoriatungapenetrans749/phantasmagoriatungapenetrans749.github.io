@@ -41,7 +41,7 @@ function rule(it) {
 }
 
 // 3. Find each homebrew item's own text, so nobody has to leave the site to read it.
-const hits = items.map((it) => it.sources.filter((s) => s.code.startsWith('RUSH:')).map((s) => ({ code: s.code, head: hb.find(s.code, it.name), row: hb.findRow(s.code, it.name), sec: hb.sectionFor(s.code, it) })));
+const hits = items.map((it) => it.sources.filter((s) => s.code.startsWith('RUSH:')).map((s) => ({ code: s.code, head: hb.find(s.code, it.name), row: hb.findRow(s.code, it.name), sec: hb.sectionFor(s.code, it), cover: hb.covered(s.code, corrections.coveredBy[it.name]) })));
 const claimed = new Set(hits.flat().filter((h) => h.head).map((h) => `${h.code} ${h.head.i}`));
 const isOther = (code, i) => claimed.has(`${code} ${i}`);
 
@@ -76,7 +76,7 @@ const count = {}; const info = {}, noText = [], priceDiff = [], labels = []; let
 const outItems = items.map((it, i) => {
   const r = rule(it); count[r.status] = (count[r.status] ?? 0) + 1;
   const sources = it.sources.map((s) => {
-    const h = hits[i].find((x) => x.code === s.code), at = h?.head?.s ?? h?.row?.s ?? h?.sec;
+    const h = hits[i].find((x) => x.code === s.code), at = h?.head?.s ?? h?.row?.s ?? h?.cover?.s ?? h?.sec;
     return { c: s.code, ...(s.pages.length && { p: s.pages }), ...(at?.id && { a: at.id }) };
   });
   if (hits[i].length) {
@@ -98,6 +98,8 @@ const outItems = items.map((it, i) => {
       const facts = x.facts.filter(([k]) => k !== cost?.[0] || more);
       info[it.slug] = { c: h.code, ...(facts.length && { f: facts }), h: x.html }; break;
     }
+    const cover = !info[it.slug] && hits[i].find((h) => h.cover);
+    if (cover) info[it.slug] = { c: cover.code, h: cover.cover.html };
     if (!info[it.slug]) noText.push(`${it.name} (${hits[i].map((h) => h.code).join(', ')})`);
   }
   return { id: it.slug, n: it.name, in: it.places.map(([g, s]) => subId(g, s)), eb: it.cost.min, cost: it.cost.text, ...(it.cost.tier && { tier: it.cost.tier }), ...(it.cost.unit && { per: it.cost.unit }),

@@ -43,6 +43,13 @@
   "_removed": "Homebrew items taken out of their doc but still listed in the index. The site hides them until they are back in the doc.",
   "removed": [
     "Counterweight",
-    "Biotechnica Real Flavor Cigarettes"
-  ]
+    "Biotechnica Real Flavor Cigarettes",
+    "SeaTech Sea Serpent",
+    "SeaTech War Serpent"
+  ],
+  "_coveredBy": "Homebrew items with no entry of their own. Their rules are part of another entry in the same doc, so the site shows that entry's text.",
+  "coveredBy": {
+    "Neurochemical Memory Compound": "Neurochemical Memory Receptors",
+    "Advanced Bioware Vat": "Advanced Installation"
+  }
 }
