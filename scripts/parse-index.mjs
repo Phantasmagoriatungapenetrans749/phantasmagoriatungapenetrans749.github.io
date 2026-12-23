@@ -70,6 +70,18 @@ export function parseCost(raw) {
   };
 }
 
+// A homebrew doc's price beats the index's. Returns the index's own cost when the doc agrees or gives no number.
+export function docCost(raw, upgradeRaw, index) {
+  const amounts = (s) => { const t = s.replace(/\([^)]*\)/g, ' '), eb = [...t.matchAll(/(\d[\d,]*)\s*eb/g)].map((m) => m[1]); return eb.length ? eb : t.match(/^\s*\d[\d,]*/)?.map((x) => x.trim()) ?? []; };
+  const main = amounts(raw), up = upgradeRaw ? amounts(upgradeRaw) : [];
+  if (!main.length) return index;
+  const unit = raw.replace(/\([^)]*\)/g, ' ').match(/\bper (?!single\b)\w+/)?.[0] ?? null;
+  const tiers = [...raw.matchAll(/\(([^)]*)\)/g)].map((m) => tier(m[1])).filter(Boolean);
+  const doc = parseCost(up.length ? `${main[0]}eb / ${up[0]}eb` : main.map((n, i) => `${n}eb (${tiers[i] ?? ''})`).join(' or '));
+  doc.tier ||= null;
+  return doc.text === index.text ? { ...index, unit: index.unit ?? unit } : { ...doc, unit };
+}
+
 export function parseSources(raw, known, fixes) {
   const codes = [...Object.keys(fixes), ...known].sort((a, b) => b.length - a.length);
   const out = [], unknown = [];

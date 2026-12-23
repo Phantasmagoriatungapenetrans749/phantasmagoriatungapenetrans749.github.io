@@ -24,7 +24,8 @@
     "Nomad \"Nevada\" AMR": "Nomad “Nevada” Anti-Materiel Rifle",
     "FBC “BigPocket” Coating": "Realskinn “BigPocket” FBC Coating",
     "Enhanced Airframe/Aquatic IPI": "Enhanced Airframe/Aquatic Interface Plug Integration",
-    "Efficient Fire Pistol Autosear": "Efficient Fire Autosear"
+    "Efficient Fire Pistol Autosear": "Efficient Fire Autosear",
+    "Radline Blitzkrieg Bolt Upgrade": "Radline Blitzbolt Upgrade"
   },
   "_sections": "Docs that list some items in a table with no heading of their own. The link opens at this section instead.",
   "sections": {
@@ -38,5 +39,10 @@
       "Black ICE": "Black ICE",
       "Demons": "Demons"
     }
-  }
+  },
+  "_removed": "Homebrew items taken out of their doc but still listed in the index. The site hides them until they are back in the doc.",
+  "removed": [
+    "Counterweight",
+    "Biotechnica Real Flavor Cigarettes"
+  ]
 }

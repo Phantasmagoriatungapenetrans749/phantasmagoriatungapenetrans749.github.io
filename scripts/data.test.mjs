@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { parseCost, norm } from './parse-index.mjs';
+import { parseCost, docCost, norm } from './parse-index.mjs';
 import { makeSearch } from '../src/lib/search.js';
 
 execFileSync(process.execPath, ['scripts/build-data.mjs']);
@@ -37,6 +37,22 @@ test('prices read correctly', () => {
   assert.equal(parseCost('1,500eb per month').unit, 'per month');
   assert.equal(parseCost('Varies').min, null);
   assert.equal(parseCost('0eb (Free)').text, 'Free');
+});
+test('the homebrew doc sets the price', () => {
+  const ix = parseCost('1,000eb (V Expensive)');
+  assert.deepEqual(docCost('500eb (Expensive)', null, ix), { min: 500, unit: null, text: '500eb', tier: 'Expensive' });
+  assert.equal(docCost('Varies', null, ix), ix);
+  assert.equal(docCost('1,000eb (or 500eb materials with DV17 Medical Tech) and 1 week downtime', null, ix).text, '1,000eb');
+  assert.equal(docCost('1,800 (Very Expensive)', null, ix).min, 1800);
+  assert.equal(docCost('1,000eb (Very Expensive) per room', null, ix).unit, 'per room');
+  assert.equal(get('Masetto HoloWare').eb, 500);
+  assert.equal(get('Stun Bunny').eb, 1000);
+  assert.equal(get('Backup Generator').cost, '1,000eb or 2,500eb');
+});
+test('items dropped from their doc are hidden, and similar names are not', () => {
+  for (const n of ['Counterweight', 'Biotechnica Real Flavor Cigarettes']) assert.ok(!d.items.some((i) => norm(i.n) === norm(n)), n);
+  assert.equal(get('Counterweight System').eb, 500);
+  assert.match(info[get('Radline Blitzkrieg Bolt Upgrade').id].h, /Arc-Thrower/);
 });
 test('search finds what people type', () => {
   assert.equal(top('heavy pistol')[0], 'Heavy Pistol');

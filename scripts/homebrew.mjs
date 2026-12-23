@@ -4,6 +4,7 @@ import { text } from './doc-html.mjs';
 
 const lev = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; } return p[b.length]; };
 const words = (s) => norm(s).split(' ').filter((w) => w !== 'and').map((w) => w.replace(/s$/, '')).sort().join(' ');
+export const COST = /^(material )?(cost|price)$/i;
 const bare = (h) => h.replace(/^<p>([\s\S]*)<\/p>$/, '$1');
 
 export function makeHomebrew(docs, { headings: renamed = {}, sections: named = {} }) {
@@ -83,7 +84,7 @@ export function makeHomebrew(docs, { headings: renamed = {}, sections: named = {
     const a = head && info(code, head, isOther), b = row && info(code, row, isOther), usable = (x) => x && (x.html || x.facts.length);
     const out = usable(a) ? { facts: [...a.facts], html: a.html } : usable(b) ? b : null;
     if (!out) return null;
-    if (out !== b && b) for (const [k, v] of b.facts) if (!out.facts.some(([x]) => same(x) === same(k)) && !/^(cost|price)$/i.test(k) && text(v).length <= 40) out.facts.push([k, v]);
+    if (out !== b && b) for (const [k, v] of b.facts) if (!out.facts.some(([x]) => same(x) === same(k)) && !(COST.test(k) && out.facts.some(([x]) => COST.test(x))) && text(v).length <= 40) out.facts.push([k, v]);
     const SHORT = { 'Single Shot Damage': 'Damage', 'Standard Magazine': 'Magazine', 'Hands Required': 'Hands', 'Can Be Concealed?': 'Concealable', HL: 'Humanity Loss', Installation: 'Install' };
     // "Bleedwhacker (Cleave, Loud, Reach, Revved)": name the features and explain the ones this doc defines.
     const names = (head?.s.title.match(/\(([^)]+)\)\s*$/)?.[1] ?? '').split(/,\s*/).filter(Boolean).map((x) => [x, docs[code].find((s) => s.title === x)]);
@@ -97,5 +98,6 @@ export function makeHomebrew(docs, { headings: renamed = {}, sections: named = {
     return out;
   }
   const credits = (code) => { const s = docs[code]?.find((x) => /^contributors$/i.test(x.title)); return s ? text(s.blocks.filter((b) => !b.table).join(' ')).replace(/\.$/, '') : ''; };
-  return { find, findRow, sectionFor, full, credits };
+  const has = (code, name) => !!(find(code, name) ?? findRow(code, name));
+  return { has, find, findRow, sectionFor, full, credits };
 }

@@ -21,7 +21,9 @@ Once a day the site copies the index and the homebrew docs from Google Docs, tes
 
 | To change | Edit |
 | :-- | :-- |
-| Items, prices, sources | The index Google Doc |
+| Items and sources, and prices of official items | The index Google Doc |
+| Prices of homebrew items | The homebrew Google Doc. If the index has a different price, the site uses the doc's. |
+| Homebrew items that were cut | Remove them from the doc and the index. Until the index catches up, list them under `removed` in `data/corrections.json`. |
 | Homebrew text | That item's homebrew Google Doc. Keep each item under its own heading, with the rules in italics. |
 | A new homebrew doc | Share it so anyone with the link can view, and link to it from the index |
 | What's allowed | `data/rulings.json`. Update `asOf` too, then run `npm run check-rules -- --accept`. |
