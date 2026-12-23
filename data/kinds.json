@@ -5,11 +5,11 @@
     { "label": "Kevlar", "type": "Kevlar", "names": ["Kevlar®", "Arasaka \"Nurikabe\" Cloak Suit", "Masetto AirRider", "Roller Derby Padding", "Shock Armor", "Street Viper Riding Suit"] },
     { "label": "Light armorjack", "type": "Light Armorjack", "names": ["Light Armorjack", "Bodyweight Suit", "Corporate Island", "Executive Armor", "Laser Light Street Jacket", "Mimic Clothing Kit", "Montage Variable Clothing", "Scavenged Armor", "The Dirk Combat Jacket"] },
     { "label": "Medium armorjack", "type": "Medium Armorjack", "names": ["Medium Armorjack", "Tactical Smart Armor"] },
-    { "label": "Heavy armorjack", "type": "Heavy Armorjack", "names": ["Heavy Armorjack", "Lotos Netsuit"] },
+    { "label": "Heavy armorjack", "type": "Heavy Armorjack", "names": ["Heavy Armorjack", "Lotos Netsuit", "The Hellknight Armor"] },
     { "label": "Flak", "type": "Flak", "names": ["Flak", "Fire Brand Bunker Gear", "MechaMan Helmet", "Skid Row Trench"] },
-    { "label": "Metalgear®", "type": "Metalgear", "names": ["Light Metalgear®", "Hybrid Metalgear®", "Metalgear®", "Heavy Metalgear®"] },
+    { "label": "Metalgear®", "type": "Metalgear", "names": ["Light Metalgear®", "Hybrid Metalgear®", "Metalgear®", "Heavy Metalgear®", "Gibson Battlegear Badlands Ranger Jacket"] },
     { "label": "Shields", "type": "Shield", "names": ["Bulletproof Shield", "High-Density Bulletproof Shield", "Enduring Defender Shield", "Skid Row PackShield"] },
-    { "label": "Other armor", "other": true, "names": ["Bloodseal Underlayer", "Gibson Battlegear Badlands Ranger Jacket", "The Hellknight Armor", "TinMan Briefcase"] }
+    { "label": "Other armor", "other": true, "names": ["Bloodseal Underlayer", "TinMan Briefcase"] }
   ],
   "vehicles/air-vehicles": [
     { "label": "Aerozeps", "says": "Aerozep", "names": ["Aerozep", "Dayton M405 AdZep", "Dayton Sky Queen"] },
