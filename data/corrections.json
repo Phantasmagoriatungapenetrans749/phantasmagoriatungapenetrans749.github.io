@@ -1,0 +1,35 @@
+{
+  "_about": "Fixes for typos in the index's Source column. Left: what the index says. Right: the legend code it means. Each was checked against the PDF.",
+  "sourceCodes": {
+    "DL:Up": "DL:UP",
+    "DLC:Wheels": "DL:Wheels",
+    "DLC:Punk": "DL:Punk",
+    "DL:12 Cute": "DL:12Cute",
+    "DL:12 Gear": "DL:12Gear",
+    "DL:Cute": "DL:12Cute",
+    "DL:Gun": "DL:12Gun",
+    "DL:CIR": "DL:CtR",
+    "DLMHC": "DL:MHC"
+  },
+  "_headings": "Homebrew items whose name in the index differs from the heading in their doc.",
+  "headings": {
+    "Pro Services (Cheap)": "Professional Services, Cheap, Per Hour",
+    "Dayton Goose": "Goose",
+    "Dayton Deluxe Tour Gyro": "Deluxe Tour Gyro",
+    "Neuron Technologies Riot Bike": "Neuron Technologies Riot Control Bike",
+    "Hotspot": "Hotspots"
+  },
+  "_sections": "Docs that list some items in a table with no heading of their own. The link opens at this section instead.",
+  "sections": {
+    "RUSH:HT": {
+      "Vehicle upgrades": "Vehicle Upgrades"
+    },
+    "RUSH:JI": {
+      "Attacker programs": "Attackers",
+      "Booster programs": "Boosters",
+      "Defender programs": "Defenders",
+      "Black ICE": "Black ICE",
+      "Demons": "Demons"
+    }
+  }
+}

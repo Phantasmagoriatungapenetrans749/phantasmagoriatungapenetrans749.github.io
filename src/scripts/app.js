@@ -1,0 +1,186 @@
+import './item.js';
+import dataUrl from '../data/index.json?url';
+import { helpers, isHomebrew, esc } from '../lib/view.js';
+import { makeSearch } from '../lib/search.js';
+
+const $ = (id) => document.getElementById(id);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const el = { q: $('q'), cat: $('f-cat'), max: $('f-max'), src: $('f-src'), sort: $('f-sort'), ok: $('f-ok'), clear: $('f-clear'), rail: $('rail'), status: $('status'), results: $('results'), shell: $('shell'), detail: $('detail'), body: $('detail-body') };
+const nf = (n) => n.toLocaleString('en-US'), many = (n, w = 'item') => `${nf(n)} ${w}${n === 1 ? '' : 's'}`;
+const PAGE = 150;
+
+// Someone can start typing before the data arrives; their input is kept.
+const typedEarly = el.q.value;
+const d = await fetch(dataUrl).then((r) => r.json()).catch(() => null);
+if (!d) { el.status.textContent = "The index didn't load. Check your connection and reload the page."; throw new Error('index data failed to load'); }
+const v = helpers(d, base), search = makeSearch(d);
+
+let listTitle = 'RUSH Index', state = {}, open = null, pushed = false, lastFocus = null, limit = PAGE, shown = [];
+
+const read = () => {
+  const p = new URLSearchParams(location.search);
+  return { q: p.get('q') ?? '', c: p.get('c') ?? '', s: p.get('s') ?? '', max: +p.get('max') || 0, src: p.get('src') ?? '', sort: p.get('sort') ?? '', ok: p.get('ok') === '1' };
+};
+const listUrl = (s = state) => {
+  const p = new URLSearchParams();
+  for (const k of ['q', 'c', 's', 'src', 'sort']) if (s[k]) p.set(k, s[k]);
+  if (s.max) p.set('max', s.max); if (s.ok) p.set('ok', '1');
+  const t = p.toString(); return base + (t ? `?${t}` : '');
+};
+
+const path = (s) => (s.c ? (s.s ? `${s.c}/${s.s}` : s.c) : '');
+const inCat = (i, p) => !p || i.in.some((x) => x === p || x.startsWith(`${p}/`));
+const inBook = (i, b) => !b || (b === 'hb' ? i.src.some((s) => isHomebrew(s.c)) : b === 'off' ? i.src.some((s) => !isHomebrew(s.c)) : i.src.some((s) => s.c === b));
+
+function compute(s) {
+  const found = search(s.q), scoped = found.items.filter((i) => inCat(i, path(s)));
+  const pre = scoped.filter((i) => inBook(i, s.src) && !(s.ok && i.st === 'banned'));
+  const items = s.max ? pre.filter((i) => i.eb !== null && i.eb <= s.max) : [...pre];
+  const by = { low: (a, b) => (a.eb ?? Infinity) - (b.eb ?? Infinity), high: (a, b) => (b.eb ?? -1) - (a.eb ?? -1), az: (a, b) => a.n.localeCompare(b.n) }[s.sort];
+  if (by) items.sort(by);
+  return { items, fuzzy: found.fuzzy, scoped: scoped.length, everywhere: found.items.length, unpriced: s.max ? pre.filter((i) => i.eb === null).length : 0 };
+}
+
+function renderList(r) {
+  const p = path(state), grouped = state.c && !state.q && !state.sort;
+  let html = '', left = limit;
+  if (grouped) {
+    const g = d.groups.find((x) => x.id === state.c);
+    shown = [];
+    for (const s of g?.subs ?? []) {
+      const id = `${g.id}/${s.id}`; if (p !== g.id && p !== id) continue;
+      const its = r.items.filter((i) => i.in.includes(id)); if (!its.length || left <= 0) continue;
+      html += `${p === id ? '' : `<h2 class="group"><span>${esc(s.label)}</span><span class="num">${its.length}</span></h2>`}<ul class="rows">${its.slice(0, left).map((i) => v.row(i, false, i.id === open)).join('')}</ul>`;
+      left -= its.length; shown.push(...its);
+    }
+  } else { shown = r.items; html = `<ul class="rows">${r.items.slice(0, limit).map((i) => v.row(i, true, i.id === open)).join('')}</ul>`; }
+  if (shown.length > limit || (grouped && r.items.length > limit)) html += '<div id="more"></div>';
+  if (r.unpriced && r.items.length) html += `<p class="aside">${many(r.unpriced)} without a fixed price ${r.unpriced === 1 ? "isn't" : "aren't"} shown.</p>`;
+  el.results.innerHTML = html;
+  const more = $('more');
+  if (more) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); limit += 300; renderList(r); } }, { rootMargin: '800px' }).observe(more);
+}
+
+function empty(r) {
+  const word = state.q ? ` for “${esc(state.q)}”` : '';
+  let html = `<div class="empty"><h2>Nothing${word}${state.c ? ' in this category' : ''}</h2>`;
+  if (r.scoped) html += `<p>Your filters are hiding ${many(r.scoped, 'match').replace('matchs', 'matches')}.</p><button type="button" data-act="filters">Clear filters</button>`;
+  else if (r.everywhere && state.c) html += `<p>There ${r.everywhere === 1 ? 'is 1 match' : `are ${nf(r.everywhere)} matches`} in other categories.</p><button type="button" data-act="cat">Search all categories</button>`;
+  else html += '<p>Try fewer words, or part of the name.</p><button type="button" data-act="all">Browse categories</button>';
+  el.results.innerHTML = html + '</div>'; shown = [];
+}
+
+function renderRail() {
+  for (const a of el.rail.querySelectorAll('ul > li > a')) if (!a.dataset.cat.includes('/')) {
+    const on = a.dataset.cat === state.c, li = a.parentElement;
+    on && !state.s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+    li.querySelector('ul')?.remove(); li.classList.toggle('open', on);
+    if (on) li.insertAdjacentHTML('beforeend', `<ul>${d.groups.find((g) => g.id === state.c).subs.map((s) => `<li><a href="${v.catUrl(`${state.c}/${s.id}`)}" data-cat="${state.c}/${s.id}"${s.id === state.s ? ' aria-current="page"' : ''}>${esc(s.label)}</a></li>`).join('')}</ul>`);
+  }
+}
+
+function render() {
+  const g = d.groups.find((x) => x.id === state.c); if (!g) state.c = state.s = '';
+  if (g && !g.subs.some((s) => s.id === state.s)) state.s = '';
+  if (document.activeElement !== el.q) el.q.value = state.q;
+  el.max.value = state.max ? nf(state.max) : ''; el.src.value = state.src; el.sort.value = state.sort; el.ok.checked = state.ok;
+  el.cat.innerHTML = '<option value="">All categories</option>' + d.groups.map((x) => (x.id === state.c
+    ? `<optgroup label="${esc(x.label)}"><option value="${x.id}">All ${esc(x.label.charAt(0).toLowerCase() + x.label.slice(1))}</option>${x.subs.map((s) => `<option value="${x.id}/${s.id}">${esc(s.label)}</option>`).join('')}</optgroup>`
+    : `<option value="${x.id}">${esc(x.label)}</option>`)).join('');
+  el.cat.value = path(state);
+  el.clear.hidden = !(state.max || state.src || state.ok || state.sort);
+  renderRail(); limit = PAGE;
+  document.title = listTitle = `${state.q || (g ? g.subs.find((s) => s.id === state.s)?.label ?? g.label : '')}${state.q || g ? ' · ' : ''}RUSH Index`;
+
+  if (!state.q && !state.c && !state.max && !state.src && !state.ok && !state.sort) {
+    el.status.textContent = `${nf(d.items.length)} items. Search, set a budget, or pick a category.`;
+    el.shell.classList.add('at-home'); el.results.innerHTML = v.home(); shown = []; return;
+  }
+  el.shell.classList.remove('at-home');
+  const r = compute(state);
+  const place = g ? ` in ${g.subs.find((s) => s.id === state.s)?.label ?? g.label}` : '';
+  el.status.textContent = r.fuzzy && r.items.length ? `No exact match for “${state.q}”. Closest names:` : `${many(r.items.length)}${place}${state.max ? ` for ${nf(state.max)}eb or less` : ''}`;
+  r.items.length ? renderList(r) : empty(r);
+}
+
+const wide = matchMedia('(min-width: 1100px)');
+function mark() { for (const a of el.results.querySelectorAll('a.main')) a.dataset.item === open ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }
+function showItem(id) {
+  const i = v.byId.get(id); if (!i) return;
+  open = id; el.body.innerHTML = v.detail(i); el.detail.hidden = false; el.detail.scrollTop = 0; el.shell.classList.add('has-detail');
+  document.title = `${i.n} · RUSH Index`; modal(); mark();
+  el.body.querySelector('h1').focus({ preventScroll: true });
+}
+function hideItem() {
+  if (!open) return;
+  const was = open; open = null; el.detail.hidden = true; el.shell.classList.remove('has-detail'); modal(); mark();
+  (el.results.querySelector(`[data-item="${CSS.escape(was)}"]`) ?? lastFocus)?.focus?.({ preventScroll: true });
+}
+// On small screens the item covers the list, so keep focus and scrolling inside it.
+function modal() {
+  const cover = !!open && !wide.matches;
+  document.documentElement.classList.toggle('covered', cover);
+  for (const n of [document.querySelector('.top'), $('filters'), el.rail, $('main'), document.querySelector('footer')]) n.inert = cover;
+}
+wide.addEventListener('change', modal);
+
+function go(patch, push = true) {
+  const next = { ...state, ...patch };
+  const url = listUrl(next);
+  if (open) { open = null; pushed = false; el.detail.hidden = true; el.shell.classList.remove('has-detail'); modal(); }
+  state = next;
+  if (url !== location.pathname + location.search) history[push ? 'pushState' : 'replaceState']({}, '', url);
+  render();
+}
+function openItem(id) {
+  if (!open) lastFocus = document.activeElement;
+  history[open ? 'replaceState' : 'pushState']({ item: id }, '', v.itemUrl(id)); pushed = true; showItem(id);
+}
+function closeItem() { if (pushed) history.back(); else { history.replaceState({}, '', listUrl()); hideItem(); } }
+
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const item = e.target.closest('[data-item]'), cat = e.target.closest('[data-cat]'), act = e.target.closest('[data-act]')?.dataset.act;
+  if (item) { e.preventDefault(); openItem(item.dataset.item); }
+  else if (cat) { e.preventDefault(); const [c, s = ''] = cat.dataset.cat.split('/'); el.q.value = ''; go({ c, s, q: '' }); scrollTo(0, 0); }
+  else if (act === 'filters') go({ max: 0, src: '', ok: false, sort: '' });
+  else if (act === 'cat') go({ c: '', s: '' });
+  else if (act === 'all') { el.q.value = ''; go({ q: '', c: '', s: '', max: 0, src: '', ok: false, sort: '' }); }
+  else if (e.target.closest('.logo')) { e.preventDefault(); el.q.value = ''; go({ q: '', c: '', s: '', max: 0, src: '', ok: false, sort: '' }); scrollTo(0, 0); }
+});
+$('close').addEventListener('click', closeItem);
+el.clear.addEventListener('click', () => go({ max: 0, src: '', ok: false, sort: '' }));
+
+let t;
+el.q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { go({ q: el.q.value.trim() }, !state.q && !!el.q.value.trim()); if (scrollY > 0) scrollTo(0, 0); }, 60); });
+el.q.form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(t); go({ q: el.q.value.trim() }, false); if (!wide.matches) el.q.blur(); });
+el.max.addEventListener('input', () => {
+  const n = +el.max.value.replace(/\D/g, ''); clearTimeout(t);
+  t = setTimeout(() => go({ max: n }, false), 250);
+});
+el.src.addEventListener('change', () => go({ src: el.src.value }));
+el.sort.addEventListener('change', () => go({ sort: el.sort.value }));
+el.ok.addEventListener('change', () => go({ ok: el.ok.checked }));
+el.cat.addEventListener('change', () => { const [c, s = ''] = el.cat.value.split('/'); go({ c, s }); });
+$('filters').addEventListener('submit', (e) => e.preventDefault());
+
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && open) { e.preventDefault(); closeItem(); return; }
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const rows = [...el.results.querySelectorAll('a.main')], at = rows.indexOf(document.activeElement);
+  if (at < 0 && !(document.activeElement === el.q && e.key === 'ArrowDown')) return;
+  e.preventDefault();
+  if (at === 0 && e.key === 'ArrowUp') { el.q.focus(); return; }
+  rows[at + (e.key === 'ArrowDown' ? 1 : -1)]?.focus();
+});
+addEventListener('popstate', () => {
+  const m = location.pathname.match(/\/item\/([^/]+)\/$/);
+  if (m) { pushed = true; showItem(m[1]); return; }
+  const next = read(), same = listUrl(next) === listUrl();
+  pushed = false; hideItem(); state = next;
+  if (!same) { el.q.value = state.q; render(); } else document.title = listTitle;
+});
+
+state = read(); if (typedEarly && !state.q) state.q = typedEarly.trim();
+if (document.activeElement !== el.q || !el.q.value) el.q.value = state.q;
+render();

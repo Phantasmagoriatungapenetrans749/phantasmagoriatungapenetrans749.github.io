@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { parseCost, norm } from './parse-index.mjs';
+import { makeSearch } from '../src/lib/search.js';
+
+execFileSync(process.execPath, ['scripts/build-data.mjs']);
+const d = JSON.parse(fs.readFileSync('src/data/index.json', 'utf8'));
+const get = (n) => { const i = d.items.find((x) => norm(x.n) === norm(n)); assert.ok(i, `${n} is missing`); return i; };
+const find = makeSearch(d);
+const top = (q, n = 5) => find(q).items.slice(0, n).map((i) => i.n);
+
+test('every item has a name, a category, a source we can name, and its own address', () => {
+  assert.ok(d.items.length > 1900);
+  assert.equal(new Set(d.items.map((i) => i.id)).size, d.items.length);
+  const subs = new Set(d.groups.flatMap((g) => g.subs.map((s) => `${g.id}/${s.id}`)));
+  for (const i of d.items) { assert.ok(i.n && i.src.length, i.id); for (const p of i.in) assert.ok(subs.has(p), p); for (const s of i.src) assert.ok(d.books[s.c], s.c); }
+});
+test('cross-links point at real items', () => {
+  const ids = new Set(d.items.map((i) => i.id));
+  for (const i of d.items) for (const x of [...(i.on ?? []), ...(i.mods ?? [])]) assert.ok(ids.has(x), x);
+  assert.ok(get('Malorian Arms 3516').mods.includes(get('Fox-Fire Retrofit').id));
+});
+test('rulings match the server rules', () => {
+  for (const [n, s] of [['Cyberbear™', 'banned'], ['Obsidian Ocelot™', 'banned'], ['Cyberwolf™', 'changed'], ['HI Drink Master 5000', 'ok'], ['Shining Finger', 'ok'], ['VIC Jammer', 'ok'],
+    ['Hammered Ind Cyberliver', 'ok'], ['Rocklin MIRD113 Gun Hand', 'ok'], ['Animal Behavior Chip', 'ok'], ['Signal Jammer', 'ok'], ['Bad Touch', 'banned'], ['Neuroport', 'banned'], ['Morale Boost', 'banned'],
+    ['Punknaught Core', 'banned'], ['HusTool', 'changed'], ['Dayton M405 AdZep', 'changed'], ['Slam Dance Ballistic Harpoon', 'changed'], ['Garage', 'changed'], ['Roller Derby Skates', 'unlisted'], ['Heavy Pistol', 'ok']])
+    assert.equal(get(n).st, s, n);
+  for (const i of d.items) if (i.src.some((s) => s.c.startsWith('RUSH:'))) assert.equal(i.st, 'ok', i.n);
+});
+test('prices read correctly', () => {
+  assert.deepEqual(parseCost('1,000eb (V Expensive)'), { min: 1000, unit: null, text: '1,000eb', tier: 'Very Expensive' });
+  assert.equal(parseCost('20eb (Everyday) to 50eb (Costly)').text, '20eb or 50eb');
+  assert.equal(parseCost('5,000eb / 5,000eb').text, '5,000eb, then 5,000eb to upgrade');
+  assert.equal(parseCost('1,500eb per month').unit, 'per month');
+  assert.equal(parseCost('Varies').min, null);
+  assert.equal(parseCost('0eb (Free)').text, 'Free');
+});
+test('search finds what people type', () => {
+  assert.equal(top('heavy pistol')[0], 'Heavy Pistol');
+  assert.ok(top('perseus').some((n) => /Perseus/.test(n)));
+  assert.ok(top('fuma kotaro', 3).every((n) => /Fūma/.test(n)));
+  assert.ok(top('usu').some((n) => /Ụsụ/.test(n)));
+  assert.ok(top('constitution arms unity').includes('Con Arms Unity'));
+  assert.ok(top('vhp', 40).some((n) => /Very Heavy Pistol/i.test(n)));
+  const typo = find('malorain'); assert.ok(typo.fuzzy && typo.items.some((i) => /Malorian/.test(i.n)));
+  assert.equal(find('zzzzqqq').items.length, 0);
+});

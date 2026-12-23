@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import d from '../../data/index.json';
+import { helpers, isHomebrew } from '../../lib/view.js';
+export function getStaticPaths() { return d.items.map((item) => ({ params: { id: item.id }, props: { item } })); }
+const { item } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Memoised across the ~2,000 item pages.
+const v = (globalThis.__rushView ??= helpers(d, base));
+const { s } = v.place.get(item.in[0]);
+// Discord uses theme-color for the stripe on link previews.
+const color = { banned: '#ff4058', changed: '#ffe81a', unlisted: '#a3a3b2' }[item.st] ?? (item.src.some((x) => isHomebrew(x.c)) ? '#ff4dff' : '#2b1dff');
+---
+<Base title={`${item.n} · RUSH Index`} description={v.summary(item)} color={color} asOf={d.asOf}>
+  <main id="main" class="page" tabindex="-1">
+    <article class="item" set:html={v.detail(item)} />
+    <p class="back"><a href={v.catUrl(item.in[0])}>See everything in {s.label}</a></p>
+  </main>
+  <script>import '../../scripts/item.js';</script>
+</Base>

@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import d from '../data/index.json';
+import { helpers, isHomebrew } from '../lib/view.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const v = helpers(d, base);
+const books = Object.entries(d.books).sort((a, b) => a[1].t.localeCompare(b[1].t));
+const total = d.items.length.toLocaleString('en-US');
+---
+<Base title="RUSH Index" asOf={d.asOf} description={`Search ${total} items for Cyberpunk RUSH. See the price, whether it's allowed, and go straight to its rules.`}>
+  <form class="filters" id="filters" aria-label="Filters">
+    <label class="only-narrow"><span class="vh">Category</span>
+      <select id="f-cat"><option value="">All categories</option>{d.groups.map((g) => <option value={g.id}>{g.label}</option>)}</select></label>
+    <label class="budget"><span>Spend<span class="wide-only"> up to</span></span><span class="field"><input id="f-max" inputmode="numeric" autocomplete="off" placeholder="any"><b>eb</b></span></label>
+    <label><span class="vh">Book</span>
+      <select id="f-src"><option value="">Any book</option><option value="hb">RUSH homebrew</option><option value="off">Official books & DLC</option>
+        <optgroup label="RUSH homebrew">{books.filter(([c]) => isHomebrew(c)).map(([c, b]) => <option value={c}>{b.t}</option>)}</optgroup>
+        <optgroup label="Official">{books.filter(([c]) => !isHomebrew(c)).map(([c, b]) => <option value={c}>{b.t}</option>)}</optgroup>
+      </select></label>
+    <label><span class="vh">Sort</span>
+      <select id="f-sort"><option value="">Usual order</option><option value="low">Cheapest first</option><option value="high">Priciest first</option><option value="az">A to Z</option></select></label>
+    <label class="check"><input type="checkbox" id="f-ok"> Hide banned</label>
+    <button type="button" id="f-clear" hidden>Clear</button>
+  </form>
+  <div class="shell at-home" id="shell">
+    <nav class="rail" id="rail" aria-label="Categories">
+      <ul>{d.groups.map((g) => <li><a href={v.catUrl(g.id)} data-cat={g.id}><span>{g.label}</span></a></li>)}</ul>
+    </nav>
+    <main id="main" tabindex="-1">
+      <div id="status" class="status" role="status">{total} items. Search, set a budget, or pick a category.</div>
+      <div id="results" set:html={v.home()} />
+    </main>
+    <aside id="detail" aria-label="Item" hidden><button type="button" class="close" id="close">Close</button><div id="detail-body" class="item"></div></aside>
+  </div>
+  <script>import '../scripts/app.js';</script>
+</Base>

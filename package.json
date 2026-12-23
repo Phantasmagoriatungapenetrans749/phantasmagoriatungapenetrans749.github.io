@@ -1,0 +1,21 @@
+{
+  "name": "rush-index",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "refresh-links": "node scripts/refresh-links.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "dev": "npm run data && astro dev --host 127.0.0.1",
+    "build": "npm run data && astro build",
+    "preview": "astro preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/saira": "^5.3.1",
+    "astro": "^7.5.3"
+  }
+}

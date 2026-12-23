@@ -1,0 +1,41 @@
+---
+import '@fontsource-variable/saira/wdth.css';
+import '../styles/site.css';
+const { title, description, color = '#2b1dff', q = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta property="og:site_name" content="RUSH Index">
+  <meta property="og:title" content={title.replace(' · RUSH Index', '')}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={url}>
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content={color}>
+  <link rel="canonical" href={url}>
+  <link rel="icon" href={`${base}icon.svg`} type="image/svg+xml">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to results</a>
+  <header class="top">
+    <a class="logo" href={base}><img src={`${base}rush.webp`} width="640" height="210" alt="Cyberpunk RUSH"><span>Index</span></a>
+    <form role="search" action={base} method="get">
+      <label class="vh" for="q">Search the index</label>
+      <input id="q" name="q" type="search" value={q} placeholder="Search by name, type or book" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+  </header>
+  <div class="ribbon" style={`background-image:url(${base}ribbon.webp)`}></div>
+  <slot />
+  <footer>
+    <p>Rulings come from the RUSH server rules ({Astro.props.asOf}). If they disagree, the server rules win.</p>
+    <p>RUSH Index is unofficial content provided under the Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed by RTG. This content references materials that are the property of R. Talsorian Games and its licensees.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "_about": "What the RUSH server rules allow. Edit this when the rules change. status: ok = allowed, changed = allowed with house rules, banned = not allowed for players. Item names must match the index. A source missing from 'sources' shows as 'Not covered, ask staff'.",
+  "asOf": "June 2026",
+  "sources": {
+    "CP:R": "ok", "BC": "ok", "MC": "ok", "DGD": "ok",
+    "IR1": "ok", "IR2": "ok", "IR3": "ok", "IR4": "ok", "IR5": "ok",
+    "DL:BC+": "ok", "DL:Cargo": "ok", "DL:Conapts": "ok", "DL:Elf1": "ok", "DL:EIFM": "ok", "DL:EIFTCG": "ok",
+    "DL:HP": "ok", "DL:JSK": "ok", "DL:UP": "ok", "DL:MHC": "ok", "DL:We": "ok", "DL:CC": "ok",
+    "DL:Wheels": "ok", "DL:Stick": "ok", "DL:TT": "ok", "DL:GQ": "ok",
+    "DL:12Cy": "ok", "DL:12Gear": "ok", "DL:12Gun": "ok", "DL:12RED": "ok", "DL:12Cute": "ok",
+    "DL:12Veh": "ok", "DL:AAA": "ok", "DL:WG": "ok",
+    "DL:YNBF": { "status": "changed", "note": "Cyberpets have RUSH rules for care, training, modifications and bonding. See Cyberpets in the server rules." },
+    "DL:Home": { "status": "changed", "note": "Bought with eurobucks instead of HQ Improvement Points. See Home & HQ Improvements in the server rules for the cost and limits." },
+    "DL:Punk": { "status": "banned", "note": "The Dreaded Punknaught is banned." },
+    "CEMK": { "status": "banned", "note": "The Edgerunners Mission Kit and its DLC are banned." },
+    "DL:MK2": { "status": "banned", "note": "The Edgerunners Mission Kit and its DLC are banned." },
+    "DL:Mix": { "status": "banned", "note": "Mixing Drinks, Changing Lives is banned apart from a few approved items. This isn't one of them." }
+  },
+  "unlisted": "The server rules don't mention this source. Check with staff before buying it.",
+  "officialUpgrades": { "status": "banned", "note": "Only invented upgrades from the RUSH Homebrew Catalog are allowed." },
+  "items": {
+    "Animal Behavior Chip": { "status": "ok" },
+    "HI Drink Master 5000": { "status": "ok" },
+    "Hammered Ind Cyberliver": { "status": "ok" },
+    "Rocklin MIRD113 Gun Hand": { "status": "ok" },
+    "Shining Finger": { "status": "ok" },
+    "Signal Jammer": { "status": "ok" },
+    "VIC Jammer": { "status": "ok" },
+    "FBC Chameleon Coating": { "status": "ok" },
+    "Brainwasher": { "status": "changed", "note": "Flavor only. It has no mechanical effect on RUSH." },
+    "HusTool": { "status": "changed", "note": "Flavor only. It has no mechanical effect on RUSH." },
+    "Obsidian Ocelot": { "status": "banned", "note": "This Cyberpet is banned." },
+    "Cyberbear": { "status": "banned", "note": "This Cyberpet is banned." },
+    "Morale Boost": { "status": "banned", "note": "This HQ Improvement is banned." },
+    "Rent Reduction": { "status": "banned", "note": "This HQ Improvement is banned." },
+    "Dayton M405 AdZep": { "status": "changed", "note": "Can take the Housing Capacity upgrade only once, for a maximum of 2 rooms." },
+    "Slam Dance Ballistic Harpoon": { "status": "changed", "note": "The housing costs 1,000eb and comes with one harpoon. Extra harpoons cost 500eb each. Loading one takes the Reload Action." }
+  }
+}
