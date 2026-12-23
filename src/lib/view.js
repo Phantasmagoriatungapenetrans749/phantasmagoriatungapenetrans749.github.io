@@ -24,10 +24,14 @@ export function helpers(d, base) {
   const price = (i) => (i.cost ? `${esc(i.cost)}${i.per ? ` <small>${esc(i.per)}</small>` : ''}` : '<small>No price listed</small>');
   const links = (ids) => `<ul class="links">${ids.map((id) => { const x = byId.get(id); return `<li><a href="${itemUrl(id)}" data-item="${id}"><span>${esc(x.n)}</span><span class="num">${esc(x.cost ?? '')}</span></a></li>`; }).join('')}</ul>`;
 
-  function detail(i) {
+  const facts = (f) => (f?.length ? `<dl class="facts">${f.map(([k, val]) => `<div${val.replace(/<[^>]+>/g, '').length > 26 ? ' class="long"' : ''}><dt>${esc(k)}</dt><dd>${val}</dd></div>`).join('')}</dl>` : '');
+  // info is the item's own homebrew text. Undefined means it's still loading.
+  function detail(i, info) {
     const upgrade = i.in[0].startsWith('upgrades/');
     const where = i.in.map((p) => { const { g, s } = place.get(p); return `<a href="${catUrl(p)}" data-cat="${p}">${esc(g.label)}: ${esc(s.label)}</a>`; }).join('<br>');
-    const src = i.src.map((s) => {
+    const own = i.t ? (info ? `<div class="text">${facts(info.f)}${info.h}</div><p class="from">From <a href="${esc(sourceUrl(i.src.find((s) => s.c === info.c)))}" target="_blank" rel="noopener">${esc(d.books[info.c].t)}</a>${d.books[info.c].by ? `, by ${esc(d.books[info.c].by)}` : ''}.</p>` : '<p class="aside">Loading the rules…</p>') : '';
+    const elsewhere = i.t ? i.src.filter((s) => (info ? s.c !== info.c : !isHomebrew(s.c))) : i.src;
+    const src = elsewhere.map((s) => {
       const u = sourceUrl(s), body = `<strong>${esc(d.books[s.c].t)}</strong><span>${sourceHint(s)}</span>`;
       return `<li class="${isHomebrew(s.c) ? 'hb' : ''}">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${body}<i aria-hidden="true">↗</i></a>` : `<div>${body}</div>`}</li>`;
     }).join('');
@@ -35,8 +39,9 @@ export function helpers(d, base) {
 <h1 tabindex="-1">${esc(i.n)}</h1>
 <p class="price"><b>${price(i)}</b>${i.tier ? `<span>${esc(i.tier)}</span>` : ''}${upgrade ? '<span>in materials</span>' : ''}</p>
 <div class="ruling ${i.st}"><strong>${STATUS[i.st][0]}</strong>${i.note ? `<p>${esc(i.note)}</p>` : ''}</div>
-<h2>Read the rules</h2><ul class="sources">${src}</ul>
-${i.fits ? `<h2>Fits</h2>${i.on ? `${links(i.on)}` : ''}${i.on && i.on.length >= i.fits.split(',').length ? '' : `<p>${esc(i.fits)}</p>`}` : ''}
+${own}
+${src ? `<h2>${own ? 'Also in' : 'Read the rules'}</h2><ul class="sources">${src}</ul>` : ''}
+${i.fits && !(!i.on && info?.f?.some(([k]) => /^eligib/i.test(k))) ? `<h2>Fits</h2>${i.on ? `${links(i.on)}` : ''}${(i.on && i.on.length >= i.fits.split(',').length) || (info?.f?.some(([k]) => /^eligib/i.test(k)) && i.on) ? '' : `<p>${esc(i.fits)}</p>`}` : ''}
 ${i.mods ? `<h2>Tech upgrades for this</h2>${links(i.mods)}` : ''}
 ${i.base ? '<p class="aside">Foundational cyberware. Options are installed into it.</p>' : ''}
 <p class="actions"><button type="button" data-copy="${itemUrl(i.id)}">Copy link</button></p>`;
@@ -46,8 +51,9 @@ ${i.base ? '<p class="aside">Foundational cyberware. Options are installed into 
     const s = i.src[0], u = sourceUrl(s), more = i.src.length > 1 ? ` <small>+${i.src.length - 1}</small>` : '';
     const label = `<span class="bk">${esc(d.books[s.c].t)}</span>${s.p ? ` <span class="num">p. ${s.p[0]}</span>` : ''}${more}`;
     const flag = STATUS[i.st][1], cat = showPlace ? place.get(i.in[0]).s.label : i.in[0].startsWith('upgrades/') || i.fits ? i.fits ?? '' : '';
-    return `<li class="${i.st}"><a class="main" href="${itemUrl(i.id)}" data-item="${i.id}"${current ? ' aria-current="true"' : ''}><span class="name">${esc(i.n)}${flag ? ` <em>${flag}</em>` : ''}</span><span class="cat">${esc(cat)}</span><span class="cost num">${i.cost ? price(i) : '<small>No price</small>'}</span></a>${u
-      ? `<a class="src${isHomebrew(s.c) ? ' hb' : ''}" href="${esc(u)}" target="_blank" rel="noopener" title="Open the rules in ${esc(d.books[s.c].t)}">${label}<i aria-hidden="true">↗</i></a>`
+    return `<li class="${i.st}"><a class="main" href="${itemUrl(i.id)}" data-item="${i.id}"${current ? ' aria-current="true"' : ''}><span class="name">${esc(i.n)}${flag ? ` <em>${flag}</em>` : ''}</span><span class="cat">${esc(cat)}</span><span class="cost num">${i.cost ? price(i) : '<small>No price</small>'}</span></a>${i.t && isHomebrew(s.c)
+      ? `<a class="src hb" href="${itemUrl(i.id)}" data-item="${i.id}" tabindex="-1">${label}</a>`
+      : u ? `<a class="src${isHomebrew(s.c) ? ' hb' : ''}" href="${esc(u)}" target="_blank" rel="noopener" title="Open the rules in ${esc(d.books[s.c].t)}">${label}<i aria-hidden="true">↗</i></a>`
       : `<span class="src">${label}</span>`}</li>`;
   }
 
@@ -58,5 +64,5 @@ ${i.base ? '<p class="aside">Foundational cyberware. Options are installed into 
     const { s } = place.get(i.in[0]);
     return [i.cost ? `${i.cost}${i.per ? ` ${i.per}` : ''}${i.tier ? ` (${i.tier})` : ''}` : null, s.label, STATUS[i.st][0], `Rules: ${i.src.map((x) => `${d.books[x.c].t} ${pages(x.p)}`.trim()).join(', ')}`].filter(Boolean).join(' · ');
   };
-  return { byId, place, itemUrl, catUrl, detail, row, home, countIn, summary };
+  return { byId, place, sourceUrl, itemUrl, catUrl, detail, row, home, countIn, summary };
 }

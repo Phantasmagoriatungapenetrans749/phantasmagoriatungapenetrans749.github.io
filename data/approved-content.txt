@@ -1,0 +1,74 @@
+Approved Content
+Players are only allowed to use material that has been approved for play. All publicly available Homebrew content is approved. Officially published material will undergo a review before being approved. We’ll be moving as fast as we can, so please be patient. If something is not covered in the approved, modified, or banned sections, it’s probably because the material does not contain services or items for players to obtain. GMs are free to adapt mechanics and even banned or custom items as they see fit; GM-created items may persist between games, but other GMs are under no obligation to use them, and they will not be used in off-table roleplay except when relevant as plot devices at World Team discretion.
+The following content has been approved as-is:
+* Core Rulebook
+* Black Chrome
+* Black Chrome Plus
+* Cargo Containers and Cube Hotels
+* Corporate Conapts and Studio Apartments
+* Elflines (all DLCs)
+* Hornet’s Pharmacy
+* Interface RED, Vol. 1, 2, 3, 4, and 5 (the sections that aren’t already published as DLC)
+* Jumpstart Kit Conversion Guide (the only relevant item is Emerald City)
+* Micro Chrome
+* Midnight With the Upload
+* Must Have Cyberware Deals
+* Night City Weather
+* Rocklin Augmentics Cyberchair
+* Spinning Your Wheels
+* Stickball
+* Toggle’s Temple
+* Twelve Days of Cybermas
+* Twelve Days of Gearmas
+* Twelve Days of Gunmas
+* Twelve Days of Redmas
+* Danger Gal Dossier
+* Going Quiet
+* 12 Days of Cutiemas
+The following content has been banned:
+* Achievements and Loot Boxes
+* The Dreaded Punknaught
+* Edgerunners Mission Kit and all its DLC content
+* Mixing Drinks—Changing Lives, with the exception of the following items that have been approved:
+* Animal Behavior Chip
+* The Drink Master 5000
+* Hammered Industries Cyberliver
+* Rocklin Augmentics MIRD113 Gun Hand
+* Shining Finger
+* Signal Jammer
+* VIC Jammer
+* Invented Tech Upgrades: The DLC is not approved for server play. Adapted versions of select upgrades are available in Aftermarket Modifications in the Homebrew Catalog. Always use the Homebrew Catalog text.
+* Any invented upgrade not in the Homebrew Catalog (most officially published invented upgrades have been recreated in the Homebrew Catalog because they needed rules to be written)
+* Any nonstandard item from an officially published adventure or encounter unless explicitly stated otherwise
+The following content is approved, but subject to changes:
+* All About Agents: The apps “Brainwasher” and “HusTool” have no mechanical effect. They remain available as flavor purchases.
+* Breaking Your Stuff: Items may be Damaged. Buying and selling Damaged and Destroyed items has been changed; see DAMAGED & DESTROYED ITEMS under BUYING, SELLING, & TRADING.
+* Your New Best Friend: Approved with modifications. The Obsidian Ocelot™ and Cyberbear™ are banned. See Cyberpets for full rules on care, training, modifications, restrictions, and bonding.
+* No Place Like Home. Approved with modifications. HQ Improvement Points are replaced with variable EB costs. See Home & HQ Improvements below for full rules on purchasing, limits, categories, movement, and vehicle installation. The following LC-specific modifications apply:
+* Morale Boost and Rent Reduction are banned.
+* Lounges give Fixers bonuses to their Trading off-table only while running their Night Markets.
+* A Netrunner with an upgraded Server Room or a Holo-Deck begins accruing Maker project time starting when the upgrade is acquired. Additionally, they may fulfill commission requests for eligible items as though they were a Tech. If the upgraded Server Room is lost, all accrued Maker time is lost. The same rules apply for Medtechs with a Medbay or Medlab.
+* Upgraded Medbays allow Medtechs to fab Poisons in addition to Street Drugs using the same ruleset.
+* Instead of the Workstation allowing an Exec team member to gain IP, it converts that team member into a "senior team member" of their given type, which grants various skill, cyberware, and gear buffs. Add the following skills and items to the team member’s stat block; if they already have a listed skill, replace it with the higher one.
+* Senior Bodyguards
+* Skills: Concentration, First Aid, & Shoulder Arms at +6, Conceal/Reveal Object, Human Perception, & Tracking at +4.
+* Cyberware: Cybereye (Hardened Cybereye Casing, Low Light/Infrared/UV) x2, Neural Link (Kerenzikov)
+* Gear: Assault Rifle with Sniping Scope, Smoke Grenade, Basic Rifle Ammo x100, Medtech Bag
+* Senior Covert Operatives
+* Skills: Conceal/Reveal Object, Conversation, Melee Weapons, Pick Lock, & Pick Pocket at +6, Acting, Personal Grooming, & Persuasion at +4.
+* Cyberware: Neural Link (Braindance Recorder), Cyberaudio Suite (Internal Agent), Cybersnake
+* Gear: Braindance Viewer, VH Pistol Silencer x2, Smart Picks
+* Senior Driver
+* Skills: Pilot Air Vehicle & Pilot Sea Vehicle at +6, Air Vehicle Tech at +4
+* Cyberware: Cybereye (Chyron, Hardened Cybereye Casing, TeleOptics)
+* Gear: Tech Bag, Speedboat with Seating Upgrade, Zetatech Destination (The Senior Driver can only have one vehicle out at a time. Switching requires returning to the corporate motor pool and filling out paperwork, which may take an inconvenient amount of time at the GM’s discretion.)
+* Senior Netrunner
+* Skills: Cryptography, Electronics/Security Tech, & Forgery at +6, Pick Lock & Pick Pocket at +4, Interface at +3.
+* Cyberware: Cyberarm (Cyberdeck, Hardened Shielding, Realskinn Covering)
+* Gear: Excellent Cyberdeck (installed in the arm; 10 slots: Armor, Hellbolt, Insulated Wiring, Library, Library, Multithreading CPU, Sword, Worm, Worm), Lock Picking Set
+* Senior Technician
+* Skills: Handgun & Weaponstech at +6, Demolitions at +4, Pick Lock at +2.
+* Cyberware: Cyberarm (Hardened Shielding, Infiltrator Hand, Techscanner)
+* Gear: Tech Bag
+* Twelve Days of Vehiclemas: The Dayton M405 AdZep may only receive one installation of the Housing Capacity upgrade, limiting it to a maximum of 2 rooms.
+* Woodchipper’s Garage: Approved, but the SlamDance Ballistic Harpoon has been modified to allow purchase of harpoons and firing mechanisms separately. Harpoons compatible with the proprietary ballistic housing cost 500eb (Expensive). The housing itself costs 1,000eb (Very Expensive) and comes with one harpoon at no additional cost. Only one harpoon can be loaded into the housing at a time. Loading a harpoon requires using the Reload Action (CP:R 169). For additional rules clarifications, see the FAQ.

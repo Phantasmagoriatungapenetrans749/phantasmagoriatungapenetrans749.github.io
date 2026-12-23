@@ -2,7 +2,8 @@ name: Publish
 on:
   push: { branches: [main] }
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
+  schedule: [{ cron: '17 9 * * *' }] # every day, picks up edits to the Google Docs
+permissions: { contents: write, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   publish:
@@ -13,13 +14,28 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - name: Refresh links into the homebrew docs
-        run: npm run refresh-links
-        continue-on-error: true
+      - name: Copy the latest index and homebrew docs
+        run: npm run sync
       - run: npm test
       - run: npm run build
+      - name: Save the new copies
+        run: |
+          git add data/INDEX.md data/homebrew
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update from the Google Docs"
+          git push
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist }
       - id: deploy
         uses: actions/deploy-pages@v5
+  rules:
+    # Fails, and so emails the repo owner, when the approved content rules change.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm run check-rules

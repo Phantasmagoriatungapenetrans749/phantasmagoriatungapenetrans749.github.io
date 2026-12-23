@@ -1,6 +1,6 @@
 {
   "_about": "What the RUSH server rules allow. Edit this when the rules change. status: ok = allowed, changed = allowed with house rules, banned = not allowed for players. Item names must match the index. A source missing from 'sources' shows as 'Not covered, ask staff'.",
-  "asOf": "June 2026",
+  "asOf": "October 2026",
   "sources": {
     "CP:R": "ok", "BC": "ok", "MC": "ok", "DGD": "ok",
     "IR1": "ok", "IR2": "ok", "IR3": "ok", "IR4": "ok", "IR5": "ok",

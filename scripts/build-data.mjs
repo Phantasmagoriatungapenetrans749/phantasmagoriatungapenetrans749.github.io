@@ -1,10 +1,12 @@
 // data/*  ->  src/data/index.json (what the site ships) + src/data/report.txt (things worth fixing in the doc)
 import fs from 'node:fs';
 import { parseIndex, norm, slugify, GROUPS } from './parse-index.mjs';
+import { makeHomebrew } from './homebrew.mjs';
+import { text } from './doc-html.mjs';
 
 const read = (f) => JSON.parse(fs.readFileSync(`data/${f}.json`, 'utf8'));
-const { sourceCodes, headings: headingNames, sections } = read('corrections'), rulings = read('rulings'), headings = read('doc-headings');
-const { books, rows, problems } = parseIndex(fs.readFileSync('data/INDEX.md', 'utf8'), sourceCodes);
+const corrections = read('corrections'), rulings = read('rulings');
+const { books, rows, problems } = parseIndex(fs.readFileSync('data/INDEX.md', 'utf8'), corrections.sourceCodes);
 
 // 1. The doc repeats some items in several sections. Fold exact repeats into one item that knows every place it belongs.
 const merged = new Map();
@@ -33,26 +35,12 @@ function rule(it) {
   return { status: 'unlisted', note: rulings.unlisted };
 }
 
-// 3. Link homebrew items to their own heading in the Google Doc.
-const lev = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; } return p[b.length]; };
-const heads = Object.fromEntries(Object.entries(headings).map(([c, hs]) => [c, hs.map(([t, id]) => [norm(t), id])]));
-function headingFor(code, name) {
-  const hs = heads[code] ?? [], n = norm(headingNames[name] ?? name);
-  const exact = hs.find(([t]) => t === n); if (exact) return exact[1];
-  const near = hs.filter(([t]) => Math.min(t.length, n.length) >= 7 && (` ${t} `.includes(` ${n} `) || ` ${n} `.includes(` ${t} `)));
-  if (near.length === 1) return near[0][1];
-  const typo = hs.map(([t, id]) => [lev(t, n), id]).sort((a, b) => a[0] - b[0])[0];
-  return n.length >= 8 && typo && typo[0] <= 2 ? typo[1] : null;
-}
-
-// Some docs list items in a table with no heading each. Open those at the section: "All land vehicles", "Attackers".
-const words = (s) => norm(s).split(' ').filter((w) => w !== 'and').map((w) => w.replace(/s$/, '')).sort().join(' ');
-function sectionFor(code, it) {
-  const hs = headings[code] ?? [];
-  for (const f of it.fits) { const h = hs.find(([t]) => words(t) === words(f)); if (h) return h; }
-  const s = sections[code]?.[it.sub];
-  return s ? hs.find(([t]) => t === s) ?? null : null;
-}
+// 3. Find each homebrew item's own text, so nobody has to leave the site to read it.
+const hbDocs = Object.fromEntries(fs.readdirSync('data/homebrew').filter((f) => f.endsWith('.json')).map((f) => [`RUSH:${f.slice(0, -5)}`, JSON.parse(fs.readFileSync(`data/homebrew/${f}`, 'utf8'))]));
+const hb = makeHomebrew(hbDocs, corrections);
+const hits = items.map((it) => it.sources.filter((s) => s.code.startsWith('RUSH:')).map((s) => ({ code: s.code, head: hb.find(s.code, it.name), row: hb.findRow(s.code, it.name), sec: hb.sectionFor(s.code, it) })));
+const claimed = new Set(hits.flat().filter((h) => h.head).map((h) => `${h.code} ${h.head.i}`));
+const isOther = (code, i) => claimed.has(`${code} ${i}`);
 
 // 4. Stable, readable addresses.
 const used = new Set();
@@ -81,32 +69,46 @@ if (unusedRules.length) { console.error(`rulings.json names items that aren't in
 const subs = {}; for (const [g] of GROUPS) subs[g] = [];
 for (const { group: g, sub: s } of rows) if (!subs[g].some((x) => x.label === s)) subs[g].push({ id: slugify(s), label: s });
 const subId = (g, s) => `${g}/${slugify(s)}`;
-const count = {}; let homebrew = 0, direct = 0, section_ = 0; const noAnchor = [];
+const count = {}; const info = {}, noText = [], priceDiff = []; let homebrew = 0;
 const outItems = items.map((it, i) => {
   const r = rule(it); count[r.status] = (count[r.status] ?? 0) + 1;
   const sources = it.sources.map((s) => {
-    const a = s.code.startsWith('RUSH:') ? headingFor(s.code, it.name) : null;
-    const sec = !a && s.code.startsWith('RUSH:') ? sectionFor(s.code, it) : null;
-    if (s.code.startsWith('RUSH:')) { homebrew++; a ? direct++ : sec ? section_++ : noAnchor.push(`${it.name} (${s.code})`); }
-    return { c: s.code, ...(s.pages.length && { p: s.pages }), ...(a && { a }), ...(sec && { a: sec[1], sec: sec[0] }) };
+    const h = hits[i].find((x) => x.code === s.code), at = h?.head?.s ?? h?.row?.s ?? h?.sec;
+    return { c: s.code, ...(s.pages.length && { p: s.pages }), ...(at?.id && { a: at.id }) };
   });
+  if (hits[i].length) {
+    homebrew++;
+    for (const h of hits[i]) {
+      const x = hb.full(h.code, h.head, h.row, isOther);
+      if (!x) continue;
+      const cost = x.facts.find(([k]) => /^(material )?cost$/i.test(k)), docEbs = cost ? [...text(cost[1]).matchAll(/(\d[\d,]*)\s*eb/g)].map((m) => +m[1].replace(/,/g, '')) : [];
+      const differs = docEbs.length > 0 && it.cost.min != null && !docEbs.includes(it.cost.min);
+      if (differs) priceDiff.push(`${it.name}: index says ${it.cost.text}, ${books[h.code].title} says ${text(cost[1])}`);
+      // The price is already at the top of the page. Repeat it only when the doc says more, or says something else.
+      const extra = cost && (docEbs.length !== 1 || /(\bfor\b|\bper\b|types|each|available)/i.test(text(cost[1])));
+      const facts = x.facts.flatMap(([k, v]) => (k !== cost?.[0] ? [[k, v]] : differs ? [['Cost in the doc', v]] : extra ? [[k, v]] : []));
+      info[it.slug] = { c: h.code, ...(facts.length && { f: facts }), h: x.html }; break;
+    }
+    if (!info[it.slug]) noText.push(`${it.name} (${hits[i].map((h) => h.code).join(', ')})`);
+  }
   return { id: it.slug, n: it.name, in: it.places.map(([g, s]) => subId(g, s)), eb: it.cost.min, cost: it.cost.text, ...(it.cost.tier && { tier: it.cost.tier }), ...(it.cost.unit && { per: it.cost.unit }),
-    src: sources, st: r.status, ...(r.note && { note: r.note }), ...(it.foundational && { base: 1 }),
+    src: sources, ...(info[it.slug] && { t: 1 }), st: r.status, ...(r.note && { note: r.note }), ...(it.foundational && { base: 1 }),
     ...((it.eligible || it.fits.length) && { fits: it.eligible ?? it.fits.join('; ') }), ...(targets[i].length && { on: targets[i].map((x) => items[x].slug) }), ...(mods[i].length && { mods: mods[i].map((x) => items[x].slug) }) };
 });
 const usedBooks = new Set(outItems.flatMap((i) => i.src.map((s) => s.c)));
 fs.mkdirSync('src/data', { recursive: true });
+fs.writeFileSync('src/data/info.json', JSON.stringify(info));
 fs.writeFileSync('src/data/index.json', JSON.stringify({
-  asOf: rulings.asOf, groups: GROUPS.map(([id, l]) => ({ id, label: l, subs: subs[id] })),
-  books: Object.fromEntries(Object.entries(books).filter(([c]) => usedBooks.has(c)).map(([c, b]) => [c, { t: b.title.replace(/^Cyberpunk: /, ''), ...(b.url && { u: b.url.replace(/\/edit.*$/, '/edit') }) }])),
+  asOf: rulings.asOf, rules: `https://docs.google.com/document/d/${read('sources').rulesDoc}/edit`, groups: GROUPS.map(([id, l]) => ({ id, label: l, subs: subs[id] })),
+  books: Object.fromEntries(Object.entries(books).filter(([c]) => usedBooks.has(c)).map(([c, b]) => [c, { t: b.title.replace(/^Cyberpunk: /, ''), ...(b.url && { u: b.url.replace(/\/edit.*$/, '/edit') }), ...(hb.credits(c) && { by: hb.credits(c) }) }])),
   items: outItems,
 }));
 
 const STANDARD = { 5: 'Dirt Cheap', 10: 'Cheap', 20: 'Everyday', 50: 'Costly', 100: 'Premium', 500: 'Expensive', 1000: 'Very Expensive', 5000: 'Luxury', 10000: 'Super Luxury' };
 const tiers = rows.filter((r) => r.cost.tier && STANDARD[r.cost.min] && STANDARD[r.cost.min] !== r.cost.tier).map((r) => `line ${r.line}: ${r.name}: ${r.cost.text} is marked ${r.cost.tier}, usually ${STANDARD[r.cost.min]}`);
 const section = (t, l) => `${t} (${l.length})\n${l.map((x) => `  ${x}`).join('\n')}\n`;
-const report = [`${rows.length} rows, ${items.length} items after folding repeats`, `Rulings: ${JSON.stringify(count)}`, `Homebrew links that open at the item: ${direct} of ${homebrew}, plus ${section_} at the right section`, '',
-  section('Problems in the index', problems), section('Price and price category disagree', tiers), section('Homebrew items with no matching heading in their doc', noAnchor)].join('\n');
+const report = [`${rows.length} rows, ${items.length} items after folding repeats`, `Rulings: ${JSON.stringify(count)}`, `Homebrew items with their full text: ${Object.keys(info).length} of ${homebrew}`, '',
+  section('Problems in the index', problems), section('Price and price category disagree', tiers), section('Price in the index and in the homebrew doc disagree', priceDiff), section('Homebrew items not found in their doc', noText)].join('\n');
 fs.writeFileSync('src/data/report.txt', report);
-console.log(report.split('\n').slice(0, 3).join('\n') + `\n${problems.length} problems, ${tiers.length} price mismatches (src/data/report.txt)`);
+console.log(report.split('\n').slice(0, 3).join('\n') + `\n${problems.length} problems, ${tiers.length + priceDiff.length} price mismatches (src/data/report.txt)`);
 if (problems.length > 25) { console.error('Too many problems to publish safely. See src/data/report.txt'); process.exit(1); }

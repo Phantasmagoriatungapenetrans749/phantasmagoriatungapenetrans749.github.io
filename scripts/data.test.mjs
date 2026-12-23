@@ -7,6 +7,7 @@ import { makeSearch } from '../src/lib/search.js';
 
 execFileSync(process.execPath, ['scripts/build-data.mjs']);
 const d = JSON.parse(fs.readFileSync('src/data/index.json', 'utf8'));
+const info = JSON.parse(fs.readFileSync('src/data/info.json', 'utf8'));
 const get = (n) => { const i = d.items.find((x) => norm(x.n) === norm(n)); assert.ok(i, `${n} is missing`); return i; };
 const find = makeSearch(d);
 const top = (q, n = 5) => find(q).items.slice(0, n).map((i) => i.n);
@@ -46,4 +47,32 @@ test('search finds what people type', () => {
   assert.ok(top('vhp', 40).some((n) => /Very Heavy Pistol/i.test(n)));
   const typo = find('malorain'); assert.ok(typo.fuzzy && typo.items.some((i) => /Malorian/.test(i.n)));
   assert.equal(find('zzzzqqq').items.length, 0);
+});
+
+test('homebrew items carry their own text, and only safe HTML', () => {
+  const hb = d.items.filter((i) => i.src.some((s) => s.c.startsWith('RUSH:')));
+  assert.ok(Object.keys(info).length > hb.length * 0.95, `only ${Object.keys(info).length} of ${hb.length}`);
+  const ok = /^<\/?(p|strong|em|br|ul|ol|li|a|h3|details|summary|div|table|tr|td|th)( (class|href|colspan|tabindex|role|aria-label)="[^"<>]*")*>$/;
+  for (const [id, x] of Object.entries(info)) {
+    const html = x.h + (x.f ?? []).map((f) => f[1]).join(''), open = [];
+    for (const [tag, close, name] of html.matchAll(/<(\/?)(\w+)[^>]*>/g)) {
+      assert.match(tag, ok, id); if (name === 'br') continue;
+      if (close) assert.equal(open.pop(), name, id); else open.push(name);
+    }
+    assert.equal(open.length, 0, id);
+    for (const [, u] of html.matchAll(/href="([^"]*)"/g)) assert.match(u, /^https:/, id);
+  }
+});
+test('homebrew text belongs to the right item', () => {
+  const fact = (n, k) => info[get(n).id].f.find(([x]) => x === k)?.[1];
+  assert.equal(fact('Constitution Arms Jackal', 'Damage'), '3d6');
+  assert.equal(fact('Bleedwhacker', 'Features'), 'Cleave, Loud, Reach, Revved');
+  for (const [id, x] of Object.entries(info)) assert.equal(x.h.includes('<details'), !!x.f?.some(([k]) => k === 'Features'), id);
+  assert.equal(fact('Manhack', 'HP'), '15');
+  assert.equal(fact('Bloodhound', 'REZ'), '20');
+  assert.match(info[get('Bleedwhacker').id].h, /class="rule">The Bleedwhacker is an Excellent Quality/);
+  assert.match(info[get('Triton Marine Assault Craft, Mk IV').id].h, /Mk IV/);
+});
+test('official items never carry book text', () => {
+  for (const i of d.items) if (!i.src.some((s) => s.c.startsWith('RUSH:'))) assert.ok(!info[i.id] && !i.t, i.n);
 });

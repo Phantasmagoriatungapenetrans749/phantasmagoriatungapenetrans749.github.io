@@ -8,26 +8,30 @@ A fast way to look up anything a character can buy, install, drive or drink on t
 
 People open the index in the middle of a game, or right after getting paid. They have four questions:
 
-1. **Where are the rules for this?** Homebrew links open the Google Doc at that item. DLC links open the PDF at the right page. Books show the page number.
+1. **Where are the rules for this?** Homebrew items show their full text, with credit to the doc and its contributors. For official items the site only links or gives a page number: DLC links open the PDF at the right page. Books show the page number.
 2. **Can I afford it?** "Spend up to" hides everything over budget.
 3. **Is it allowed on RUSH?** Banned items, house rules, and sources the server rules don't mention are marked.
 4. **What fits it?** Items list the Tech upgrades made for them, and upgrades list what they fit.
 
-Anything added to the site should make one of those faster. The site is an index: it points to rules and doesn't copy them.
+Anything added to the site should make one of those faster. Never add text from official books or DLC. Only RUSH homebrew is shown in full.
 
 ## Updating it
 
-Every change to `main` is tested and published automatically in a few minutes.
+Once a day the site copies the index and the homebrew docs from Google Docs, tests them, and publishes. To publish an edit sooner, open the Actions tab, choose Publish, then Run workflow. Changes to `main` publish by themselves too.
 
 | To change | Edit |
 | :-- | :-- |
-| Items, prices, sources | In the Google Doc, choose File > Download > Markdown. Replace `data/INDEX.md` with that file. |
-| What's allowed | `data/rulings.json`. Update `asOf` too. |
-| Typos in source codes, or homebrew links that miss their item | `data/corrections.json` |
+| Items, prices, sources | The index Google Doc |
+| Homebrew text | That item's homebrew Google Doc. Keep each item under its own heading, with the rules in italics. |
+| A new homebrew doc | Share it so anyone with the link can view, and link to it from the index |
+| What's allowed | `data/rulings.json`. Update `asOf` too, then run `npm run check-rules -- --accept`. |
+| Typos in source codes, or homebrew items named differently in the index and their doc | `data/corrections.json` |
 
-If the new file has a section the site doesn't know, more than 25 unreadable rows, or a ruling for an item that isn't in the index, publishing stops and the live site stays as it was.
+Rulings are written by hand, because the server rules are prose. When the Approved Content part of those rules changes, the "rules" check in Actions fails and GitHub emails whoever last edited the schedule. The site still publishes.
 
-`npm run data` writes `src/data/report.txt`, which lists things worth fixing in the doc: unknown sources, prices that don't match their category, and homebrew items with no heading to link to.
+If a doc can't be read, the site keeps its last good copy. If the index has a section the site doesn't know, more than 25 unreadable rows, or a ruling for an item that isn't in the index, publishing stops and the live site stays as it was.
+
+`npm run data` writes `src/data/report.txt`, which lists things worth fixing in the doc: unknown sources, prices that don't match their category, prices that differ between the index and a homebrew doc, and homebrew items missing from their doc.
 
 ## Running it on your computer
 
@@ -43,7 +47,9 @@ npm test
 
 - `scripts/parse-index.mjs` reads the Markdown tables and decides which category each section belongs to.
 - `scripts/build-data.mjs` merges repeated items, applies rulings, and works out links and upgrades.
-- `scripts/refresh-links.mjs` reads the headings in the public homebrew docs, so links can open at an item.
+- `scripts/sync.mjs` copies the Google Docs into `data/`. `scripts/doc-html.mjs` reduces them to plain, safe HTML.
+- `scripts/homebrew.mjs` finds each item's own text and stats inside its doc.
+- `scripts/check-rules.mjs` notices when the server rules change.
 - `src/lib/view.js` draws an item. The app and the shareable item pages both use it.
 - `src/lib/search.js` is the search, including abbreviations such as "vhp".
 
